@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}
+{% block title %}New entry — Mystic{% endblock %}
+{% block accent %}{{ cfg.accent }}{% endblock %}
+{% block content %}
+<section class="post-page">
+  <p class="crumb"><a href="/mystic/">{{ cfg.icon }} Mystic</a></p>
+  <h1>New entry</h1>
+  <form class="post-form" method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <label>Type {{ form.kind }}</label>
+    <label>Title {{ form.title }} {{ form.title.errors }}</label>
+    <label>Tags {{ form.tags }}</label>
+    <label>Content {{ form.content }}</label>
+    <button class="save-btn" type="submit">Publish</button>
+  </form>
+</section>
+{% endblock %}

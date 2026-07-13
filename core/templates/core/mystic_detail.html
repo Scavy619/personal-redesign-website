@@ -1,0 +1,17 @@
+{% extends "core/base.html" %}
+{% block title %}{{ post.title }} — Mystic{% endblock %}
+{% block accent %}{{ cfg.accent }}{% endblock %}
+{% block content %}
+<article class="post-page">
+  <p class="crumb"><a href="/mystic/">{{ cfg.icon }} Mystic</a></p>
+  <div class="post-meta">
+    <span class="kind kind-{{ post.kind }}">{{ post.get_kind_display }}</span>
+    <time>{{ post.created_at|date:"j F Y, H:i" }}</time>
+  </div>
+  <h1>{{ post.title }}</h1>
+  {% if post.tag_list %}
+    <div class="tags">{% for t in post.tag_list %}<span class="tag">#{{ t }}</span>{% endfor %}</div>
+  {% endif %}
+  <div class="prose">{{ content_html }}</div>
+</article>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Gamer's Paradise{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body style="--accent: {% block accent %}#8b5cf6{% endblock %};">
+  <header class="site-header">
+    <a class="brand" href="/">🎮 <span>Gamers<b>Paradise</b></span></a>
+    <nav class="tabs">
+      {% for t in nav_tabs %}
+        <a href="{{ t.href }}"
+           class="tab{% if t.href in request.path %} active{% endif %}"
+           style="--tab-accent: {{ t.accent }};">
+          <span class="tab-icon">{{ t.icon }}</span>{{ t.label }}
+        </a>
+      {% endfor %}
+    </nav>
+  </header>
+
+  {% if messages %}
+    <div class="messages">
+      {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+    </div>
+  {% endif %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <p>Gamers Paradise — your personal media universe.</p>
+    <p class="attribution">
+      Data &amp; artwork courtesy of
+      <a href="https://rawg.io" rel="noopener">RAWG</a>,
+      <a href="https://www.themoviedb.org" rel="noopener">TMDB</a>,
+      <a href="https://jikan.moe" rel="noopener">Jikan / MyAnimeList</a>,
+      <a href="https://openlibrary.org" rel="noopener">Open Library</a> and
+      <a href="https://www.thesportsdb.com" rel="noopener">TheSportsDB</a>.
+      <span class="sep">·</span> <a href="/admin/">Database admin</a>
+    </p>
+  </footer>
+</body>
+</html>
