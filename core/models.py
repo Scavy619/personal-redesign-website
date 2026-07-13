@@ -15,7 +15,8 @@ class Item(models.Model):
         MOVIES = "movies", "Movies"
         BOOKS = "books", "Books"
         MANGA = "manga", "Manga"
-        TV_ANIME = "tv-anime", "TV Anime"
+        TV_ANIME = "tv-anime", "Anime"
+        TV = "tv", "TV Shows"
         SPORTS = "sports", "Sports"
 
     category = models.CharField(max_length=20, choices=Category.choices)
@@ -26,6 +27,10 @@ class Item(models.Model):
     external_source = models.CharField(max_length=40, blank=True, default="")
     external_id = models.CharField(max_length=64, blank=True, default="")
     attrs = models.JSONField(default=dict, blank=True)
+    rating = models.PositiveSmallIntegerField(
+        null=True, blank=True, help_text="My score, 1–10"
+    )
+    review = models.TextField(blank=True, default="", help_text="My review (markdown)")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -49,6 +54,10 @@ class Post(models.Model):
     class Kind(models.TextChoices):
         JOURNAL = "journal", "Journal entry"
         BLOG = "blog", "Blog post"
+        BOOK = "book", "Book note"
+        FOOTBALL = "football", "Football"
+        CRICKET = "cricket", "Cricket"
+        SPORT = "sport", "Other sports"
 
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.JOURNAL)
     title = models.CharField(max_length=300)

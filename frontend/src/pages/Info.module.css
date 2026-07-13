@@ -1,0 +1,75 @@
+.wrap { max-width: 900px; margin-inline: auto; }
+
+.hero {
+  text-align: center;
+  padding: 2.5rem 0 1rem;
+}
+
+.avatar {
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 1rem;
+  display: grid;
+  place-items: center;
+  font-size: 2.6rem;
+  border-radius: 50%;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--accent) 35%, transparent), transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: 0 0 40px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.title {
+  font-size: clamp(1.9rem, 5vw, 2.8rem);
+  margin: 0 0 0.6rem;
+}
+
+.lead {
+  color: var(--text-dim);
+  font-size: 1.05rem;
+  max-width: 560px;
+  margin: 0 auto 1.4rem;
+}
+
+.contact { display: flex; justify-content: center; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.1rem;
+}
+
+.card {
+  padding: 1.2rem 1.3rem 1.3rem;
+  transition: transform 200ms ease, border-color 200ms ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.cardIcon { font-size: 1.7rem; }
+
+.card h3 { margin: 0.5rem 0 0.3rem; font-size: 1.05rem; }
+
+.card p { margin: 0; color: var(--text-dim); font-size: 0.9rem; }
+
+.quickLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.quickLink {
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-top: 2px solid var(--tile-accent);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.quickLink:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--tile-accent) 30%, transparent);
+}

@@ -8,12 +8,15 @@ DEFAULT_TTL_HOURS = 24
 HEADERS = {"Accept": "application/json", "User-Agent": "gamersParadise/1.0"}
 
 
-def cached_fetch(source, cache_key, url, params=None, ttl_hours=DEFAULT_TTL_HOURS):
+def cached_fetch(source, cache_key, url, params=None, ttl_hours=DEFAULT_TTL_HOURS,
+                 json_body=None):
     """Fetch JSON from a public API through the ExternalCache table.
 
     Secrets (API keys) belong in `params`, never in `cache_key`.
     Best-effort on both sides: a down database never blocks a fetch, and a
     failed fetch falls back to a stale cache row when one exists.
+    `json_body` switches the request to a POST (GraphQL APIs like AniList);
+    the response is cached under `cache_key` the same as a GET.
     """
     from core.models import ExternalCache
 
@@ -26,7 +29,10 @@ def cached_fetch(source, cache_key, url, params=None, ttl_hours=DEFAULT_TTL_HOUR
         row = None
 
     try:
-        res = requests.get(url, params=params, headers=HEADERS, timeout=12)
+        if json_body is not None:
+            res = requests.post(url, json=json_body, params=params, headers=HEADERS, timeout=12)
+        else:
+            res = requests.get(url, params=params, headers=HEADERS, timeout=12)
         if res.status_code != 200:
             return row.payload if row else None
         payload = res.json()

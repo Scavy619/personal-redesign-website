@@ -1,0 +1,110 @@
+.verdict {
+  margin: 1.6rem 0;
+  padding: 1.3rem 1.5rem 1.5rem;
+  border-left: 3px solid var(--accent);
+  max-width: 760px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.heading {
+  margin: 0;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.editBtn {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text-dim);
+  padding: 0.3rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.editBtn:hover { color: var(--text); border-color: var(--accent); }
+
+.body {
+  display: flex;
+  gap: 1.4rem;
+  align-items: flex-start;
+}
+
+.scoreCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.ringEmpty { box-shadow: none; color: var(--text-dim); }
+
+.scoreLabel {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.reviewText { flex: 1; min-width: 0; font-size: 0.98rem; }
+.reviewText :global(p:first-child) { margin-top: 0; }
+
+.noReview { color: var(--text-dim); font-style: italic; margin: 0.4rem 0; }
+
+.editor { display: flex; flex-direction: column; gap: 0.8rem; }
+
+.sliderRow {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.sliderRow input[type='range'] {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+.sliderLabel {
+  margin: -0.4rem 0 0;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.editor textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+  resize: vertical;
+  line-height: 1.6;
+  outline: none;
+}
+
+.editor textarea:focus {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.editor .btn-accent,
+.editor button:last-child { align-self: flex-start; }
+
+@media (max-width: 560px) {
+  .body { flex-direction: column; }
+}

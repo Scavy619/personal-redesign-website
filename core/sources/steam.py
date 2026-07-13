@@ -1,6 +1,10 @@
 """Games — Steam storefront API (no key needed).
 
-Used automatically when RAWG_API_KEY is not set.
+Used automatically when RAWG_API_KEY is not set. Steam only knows its own
+catalog (no Nintendo/PlayStation exclusives — "zelda" finds nothing), so
+searches that come back empty fall through to CheapShark, which indexes
+several PC stores. CheapShark-only results get a "cs-" id prefix so
+detail() can route them.
 """
 
 from .base import cached_fetch
@@ -8,6 +12,7 @@ from .base import cached_fetch
 NAME = "Steam"
 BASE = "https://store.steampowered.com/api"
 CDN = "https://cdn.cloudflare.steamstatic.com/steam/apps"
+CHEAPSHARK = "https://www.cheapshark.com/api/1.0"
 
 
 def _cover(appid):
@@ -35,7 +40,7 @@ def browse():
 def search(q):
     data = cached_fetch("steam", f"search:{q.lower()}", f"{BASE}/storesearch/",
                         params={"term": q, "cc": "US", "l": "english"})
-    return [
+    cards = [
         {
             "id": str(i["id"]),
             "title": i.get("name") or "Untitled",
@@ -44,9 +49,63 @@ def search(q):
         }
         for i in (data or {}).get("items", [])
     ]
+    return cards or _cheapshark_search(q)
+
+
+def _cheapshark_search(q):
+    data = cached_fetch("cheapshark", f"search:{q.lower()}", f"{CHEAPSHARK}/games",
+                        params={"title": q, "limit": 24})
+    cards = []
+    for g in data or []:
+        if not g.get("gameID"):
+            continue
+        appid = g.get("steamAppID")
+        cards.append({
+            "id": str(appid) if appid else f"cs-{g['gameID']}",
+            "title": g.get("external") or "Untitled",
+            "cover": _cover(appid) if appid else g.get("thumb"),
+            "subtitle": None,
+        })
+    return cards
+
+
+def _cheapshark_detail(game_id):
+    data = cached_fetch("cheapshark", f"game:{game_id}", f"{CHEAPSHARK}/games",
+                        params={"id": game_id})
+    info = (data or {}).get("info") or {}
+    if not info.get("title"):
+        return None
+    if info.get("steamAppID"):
+        d = detail(info["steamAppID"])
+        if d:
+            return d
+
+    deals = (data or {}).get("deals") or []
+    prices = [float(d["price"]) for d in deals if d.get("price")]
+    ever = ((data or {}).get("cheapestPriceEver") or {}).get("price")
+    attrs = {
+        "Best price now": f"${min(prices):.2f}" if prices else None,
+        "Cheapest ever": f"${float(ever):.2f}" if ever else None,
+        "Store deals": len(deals) or None,
+    }
+    return {
+        "id": f"cs-{game_id}",
+        "title": info["title"],
+        "cover": info.get("thumb"),
+        "backdrop": None,
+        "summary": None,
+        "attrs": attrs,
+        "videos": [],
+        "images": [],
+        "source_name": "CheapShark",
+        "source_url": f"https://www.cheapshark.com/redirect?dealID={deals[0]['dealID']}"
+        if deals and deals[0].get("dealID") else None,
+    }
 
 
 def detail(ext_id):
+    if str(ext_id).startswith("cs-"):
+        return _cheapshark_detail(str(ext_id)[3:])
     data = cached_fetch("steam", f"app:{ext_id}", f"{BASE}/appdetails",
                         params={"appids": ext_id, "cc": "US", "l": "english"})
     entry = (data or {}).get(str(ext_id)) or {}

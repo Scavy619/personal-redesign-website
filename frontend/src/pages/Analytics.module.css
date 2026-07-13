@@ -1,0 +1,171 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.crumbs { font-size: 0.9rem; color: var(--text-dim); }
+.crumbs a:hover { color: var(--accent); }
+
+.title { font-size: clamp(1.7rem, 4vw, 2.3rem); margin: 0.2rem 0 0; }
+
+.tagline { color: var(--text-dim); margin: 0.25rem 0 0; }
+
+.search { position: relative; width: min(340px, 100%); }
+
+.search input {
+  width: 100%;
+  padding: 0.6rem 1rem 0.6rem 2.3rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  color: var(--text);
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.search input:focus { border-color: var(--accent); }
+
+.lens {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.6;
+}
+
+.pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  background: #14141f;
+}
+
+.pop button {
+  display: flex;
+  width: 100%;
+  gap: 0.6rem;
+  align-items: baseline;
+  text-align: left;
+  background: none;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  padding: 0.55rem 0.9rem;
+}
+
+.pop button:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pop button:disabled { color: var(--text-dim); }
+
+.popSub { color: var(--text-dim); font-size: 0.8rem; margin-left: auto; white-space: nowrap; }
+
+.statGrid {
+  display: grid;
+  gap: 1.1rem;
+  margin-top: 1.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.stat { padding: 1rem 1.2rem; border-top: 3px solid var(--accent); }
+
+.statK { color: var(--text-dim); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.07em; }
+.statV { font-size: 1.85rem; font-weight: 800; line-height: 1.2; margin-top: 0.15rem; }
+.statS { color: var(--text-dim); font-size: 0.82rem; }
+
+.linkBtn {
+  background: none;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 800;
+  padding: 0;
+  text-align: left;
+}
+
+.linkBtn:hover { color: var(--accent); }
+
+.chartGrid {
+  display: grid;
+  gap: 1.1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(430px, 100%), 1fr));
+}
+
+.panel { padding: 1.1rem 1.2rem 1.2rem; }
+.panel h3 { margin: 0 0 0.2rem; font-size: 1rem; }
+
+.hint { color: var(--text-dim); font-size: 0.82rem; margin: 0 0 0.8rem; }
+
+.plot { position: relative; height: 280px; }
+
+@media (max-width: 640px) {
+  .plot { height: 240px; }
+}
+
+.topGrid {
+  display: grid;
+  gap: 1.1rem;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+}
+
+.topPanel {
+  padding: 1.05rem 1.15rem;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.topPanel:hover { transform: translateY(-3px); border-color: var(--accent); }
+
+.topPanel h3 {
+  margin: 0 0 0.7rem;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.topCount { color: var(--text-dim); font-weight: 500; font-size: 0.8rem; margin-left: auto; }
+
+.topPanel ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+
+.topRow {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  padding: 0.42rem 0.5rem;
+  border-radius: 8px;
+  transition: background 0.12s, transform 0.12s;
+}
+
+.topRow:hover { background: rgba(255, 255, 255, 0.05); transform: translateX(3px); }
+
+.rank { color: var(--text-dim); font-weight: 800; font-size: 0.82rem; width: 1.1rem; flex-shrink: 0; }
+.rowTitle { font-weight: 600; font-size: 0.9rem; line-height: 1.25; }
+.rowYear { color: var(--text-dim); font-size: 0.78rem; }
+
+.scoreBadge {
+  margin-left: auto;
+  flex-shrink: 0;
+  min-width: 2.1rem;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.82rem;
+  padding: 0.14rem 0.4rem;
+  border-radius: 7px;
+}
+
+.scHi { background: rgba(74, 222, 128, 0.14); color: #4ade80; }
+.scMid { background: rgba(250, 204, 21, 0.13); color: #facc15; }
+.scLo { background: rgba(248, 113, 113, 0.14); color: #f87171; }
+.scNa { background: rgba(255, 255, 255, 0.06); color: var(--text-dim); }

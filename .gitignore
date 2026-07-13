@@ -12,6 +12,10 @@ media/
 .env
 .admin-credentials
 
+# Frontend
+frontend/node_modules/
+core/static/core/dist/
+
 # Editors / OS
 .vscode/
 .idea/

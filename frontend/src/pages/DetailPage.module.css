@@ -1,0 +1,142 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.16;
+  overflow: hidden;
+}
+
+.backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(6px) saturate(1.2);
+  animation: kenburns 30s ease-in-out infinite alternate;
+}
+
+@keyframes kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.08) translateY(-1.5%); }
+}
+
+.crumbs {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  margin-bottom: 1.2rem;
+}
+
+.crumbs a:hover { color: var(--accent); }
+
+.crumbHere { color: var(--text); font-weight: 600; }
+
+.hero {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.cover {
+  width: min(280px, 40vw);
+  border-radius: var(--radius);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+}
+
+.coverPh {
+  width: min(280px, 40vw);
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius);
+  display: grid;
+  place-items: center;
+  font-size: 4rem;
+  opacity: 0.6;
+}
+
+.heroBody { flex: 1; min-width: 280px; }
+
+.title {
+  font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+  margin: 0 0 0.7rem;
+}
+
+.summary {
+  color: var(--text-dim);
+  max-width: 640px;
+  margin: 0 0 1.2rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.4rem;
+}
+
+.sourceLink {
+  color: var(--text-dim);
+  font-size: 0.92rem;
+  border-bottom: 1px dotted var(--text-dim);
+}
+
+.sourceLink:hover { color: var(--accent); border-color: var(--accent); }
+
+.attrs {
+  margin: 0;
+  padding: 0.4rem 1.1rem;
+  max-width: 560px;
+}
+
+.attrRow {
+  display: flex;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.attrRow:last-child { border-bottom: none; }
+
+.attrRow dt {
+  flex: 0 0 130px;
+  color: var(--text-dim);
+  font-size: 0.88rem;
+}
+
+.attrRow dd {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.videos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.1rem;
+}
+
+.video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  background: #000;
+}
+
+iframe.video { border: 1px solid var(--line); }
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.9rem;
+}
+
+.shot {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.shot:hover {
+  transform: scale(1.03);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 25%, transparent);
+}

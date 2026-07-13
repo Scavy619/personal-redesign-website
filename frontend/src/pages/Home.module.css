@@ -1,0 +1,33 @@
+.home { padding-bottom: 1rem; }
+
+.ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.1rem;
+}
+
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 65%, transparent);
+}
+
+.statIcon { font-size: 0.95rem; }
+
+.statN {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.statLabel {
+  color: var(--text-dim);
+  font-size: 0.82rem;
+}

@@ -1,0 +1,13 @@
+.toast {
+  position: fixed;
+  bottom: 1.6rem;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 100;
+  padding: 0.8rem 1.4rem;
+  font-weight: 600;
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  max-width: min(90vw, 480px);
+}

@@ -1,0 +1,31 @@
+.form {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1.2rem 0 0.4rem;
+  max-width: 560px;
+}
+
+.input {
+  flex: 1;
+  padding: 0.62rem 1.1rem;
+  border-radius: 999px;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.input:focus {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.clear {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.clear:hover { color: var(--text); }

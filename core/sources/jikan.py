@@ -2,8 +2,14 @@
 
 Exposes two client objects with the standard interface:
   jikan.anime  and  jikan.manga
+
+Jikan periodically loses its connection to MyAnimeList and 504s on any
+request missing from its edge cache. Plain URLs (no query params) are the
+most likely to be cached, so we never send `limit=`; whenever Jikan comes
+back empty we fall back to AniList (same MAL ids, see anilist.py).
 """
 
+from . import anilist
 from .base import cached_fetch
 
 BASE = "https://api.jikan.moe/v4"
@@ -26,21 +32,23 @@ class _Jikan:
         }
 
     def browse(self):
-        data = cached_fetch("jikan", f"top:{self.kind}", f"{BASE}/top/{self.kind}", params={"limit": 24})
-        return [self._card(e) for e in (data or {}).get("data", [])]
+        data = cached_fetch("jikan", f"top:{self.kind}", f"{BASE}/top/{self.kind}")
+        cards = [self._card(e) for e in (data or {}).get("data", [])[:24]]
+        return cards or anilist.browse(self.kind)
 
     def search(self, q):
         data = cached_fetch(
             "jikan", f"search:{self.kind}:{q.lower()}", f"{BASE}/{self.kind}",
-            params={"q": q, "limit": 24},
+            params={"q": q},
         )
-        return [self._card(e) for e in (data or {}).get("data", [])]
+        cards = [self._card(e) for e in (data or {}).get("data", [])[:24]]
+        return cards or anilist.search(self.kind, q)
 
     def detail(self, ext_id):
         full = cached_fetch("jikan", f"{self.kind}:{ext_id}", f"{BASE}/{self.kind}/{ext_id}/full")
         e = (full or {}).get("data")
         if not e:
-            return None
+            return anilist.detail(self.kind, ext_id)
 
         pics = cached_fetch("jikan", f"pics:{self.kind}:{ext_id}", f"{BASE}/{self.kind}/{ext_id}/pictures")
 
