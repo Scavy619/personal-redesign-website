@@ -1,0 +1,59 @@
+.timeline {
+  position: relative;
+  margin-top: 0.4rem;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--line), transparent);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 12px;
+  transition: background 150ms ease, transform 150ms var(--ease-spring);
+}
+
+.row:hover {
+  background: rgba(255, 255, 255, 0.04);
+  transform: translateX(4px);
+}
+
+.node {
+  position: absolute;
+  left: -1.2rem;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+}
+
+.title { font-weight: 700; font-size: 0.95rem; }
+
+.meta { color: var(--text-dim); font-size: 0.78rem; }
+
+.hasReview {
+  margin-left: auto;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+}

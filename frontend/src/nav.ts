@@ -19,8 +19,15 @@ export interface NavGroup {
 
 export const NAV: NavGroup[] = [
   {
-    label: 'Info', icon: '👤', path: '/info', accent: '#38bdf8',
-    tagline: 'Who I am, what I love, how to reach me',
+    label: 'Profile', icon: '🐾', path: '/profile', accent: '#38bdf8',
+    match: ['/profile', '/info', '/analytics', '/discover'],
+    subtabs: [
+      { label: '🐾 Profile', path: '/profile' },
+      { label: '📊 Analytics', path: '/analytics' },
+      { label: '🧭 Discover', path: '/discover' },
+      { label: '👤 Info', path: '/info' },
+    ],
+    tagline: 'Who I am, my stats, achievements and discoveries',
   },
   {
     label: 'Games', icon: '🎮', path: '/games/analytics', accent: '#8b5cf6',

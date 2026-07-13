@@ -1,0 +1,188 @@
+.banner {
+  position: relative;
+  margin-top: 1.2rem;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: linear-gradient(140deg, #101024, #0a0a12 60%);
+  overflow: hidden;
+}
+
+.bannerGlow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(500px 200px at 15% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 65%),
+    radial-gradient(500px 240px at 90% 100%, rgba(236, 72, 153, 0.14), transparent 60%);
+}
+
+.identity {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  flex-wrap: wrap;
+  padding: 2rem 2.2rem;
+}
+
+.avatar {
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  font-size: 2.8rem;
+  border-radius: 50%;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--accent) 40%, transparent), transparent);
+  border: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 0 40px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+}
+
+.sub { margin: 0.1rem 0 0.5rem; color: var(--text-dim); }
+
+.contact { display: flex; gap: 0.5rem; }
+
+.xp {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.xpInner { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.xpLevel { font-size: 1.7rem; font-weight: 800; }
+.xpLabel { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--text-dim); }
+.xpNext { color: var(--text-dim); font-size: 0.75rem; }
+
+.quickStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.8rem;
+  margin-top: 1.2rem;
+}
+
+.quickStat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.9rem 0.6rem;
+}
+
+.quickStat strong {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+}
+
+.quickStat em { font-style: normal; color: var(--text-dim); font-size: 0.78rem; }
+
+.badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0.9rem;
+}
+
+.badge {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 1rem 1.1rem;
+}
+
+.badgeLocked { opacity: 0.45; filter: grayscale(0.8); }
+
+.badgeIcon { position: relative; z-index: 1; font-size: 1.6rem; }
+.badgeName { position: relative; z-index: 1; font-weight: 700; font-size: 0.95rem; }
+.badgeDesc { position: relative; z-index: 1; color: var(--text-dim); font-size: 0.78rem; }
+
+.lock { position: absolute; top: 0.7rem; right: 0.8rem; }
+
+.genres { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+
+.genreN { font-style: normal; opacity: 0.55; margin-left: 0.25rem; }
+
+.heatmap {
+  display: flex;
+  gap: 0.45rem;
+  padding: 1rem 1.2rem 0.8rem;
+  overflow-x: auto;
+}
+
+.heatCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.62rem;
+  color: var(--text-dim);
+}
+
+.heatCell {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--accent);
+  transition: transform 140ms var(--ease-spring);
+}
+
+.heatCol:hover .heatCell { transform: scale(1.15); }
+
+.activity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 640px;
+}
+
+.event {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.6rem 0.9rem;
+  transition: transform 160ms var(--ease-spring), border-color 160ms ease;
+}
+
+.event:hover { transform: translateX(4px); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+
+.eventIcon { font-size: 1.2rem; }
+
+.eventBody { display: flex; flex-direction: column; }
+.eventBody strong { font-size: 0.92rem; }
+.eventBody em { font-style: normal; color: var(--text-dim); font-size: 0.76rem; }
+
+.eventRating { margin-left: auto; color: var(--accent); font-weight: 800; font-size: 0.85rem; }
+
+.soonGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.9rem;
+}
+
+.soonCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 1.1rem 1.2rem;
+  border-style: dashed;
+  opacity: 0.8;
+}
+
+.soonBadge {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.8rem;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.soonIcon { font-size: 1.4rem; }
+
+.soonCard em { font-style: normal; color: var(--text-dim); font-size: 0.8rem; }

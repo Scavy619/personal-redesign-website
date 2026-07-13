@@ -1,11 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useCategoryConfig, useItemDetail } from '../api/hooks'
 import { Loading, Notice } from '../components/shared/Notice'
+import { MyProgress } from '../components/shared/MyProgress'
+import { RelatedRow } from '../components/shared/RelatedRow'
 import { SaveButton } from '../components/shared/SaveButton'
 import { Toast } from '../components/shared/Toast'
 import { Verdict } from '../components/shared/Verdict'
+import { pushRecent } from '../lib/recent'
 import styles from './DetailPage.module.css'
 
 function attrText(v: unknown): string {
@@ -24,6 +27,12 @@ export function DetailPage({ category, basePath }: Props) {
   const cfg = useCategoryConfig(category)
   const { data: d, loading, error } = useItemDetail(category, extId)
   const [toast, setToast] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (d) {
+      pushRecent({ to: `${base}/${extId}`, title: d.title, cover: d.cover, category })
+    }
+  }, [d, base, extId, category])
 
   if (loading || !cfg) return <Loading />
   if (error || !d) return <Notice>Could not load this title — it may no longer exist upstream.</Notice>
@@ -90,6 +99,15 @@ export function DetailPage({ category, basePath }: Props) {
         </div>
       </div>
 
+      {typeof d.attrs.Cast === 'string' && (
+        <div className={styles.castRow}>
+          {String(d.attrs.Cast).split(',').slice(0, 8).map((name) => (
+            <span key={name} className="chip">🎭 {name.trim()}</span>
+          ))}
+        </div>
+      )}
+
+      {d.saved_item && <MyProgress item={d.saved_item} />}
       {d.saved_item && <Verdict item={d.saved_item} />}
 
       {d.videos.length > 0 && (
@@ -127,6 +145,15 @@ export function DetailPage({ category, basePath }: Props) {
           </div>
         </>
       )}
+
+      <RelatedRow
+        category={category}
+        excludeId={d.saved_item?.id}
+        genres={Array.isArray(d.attrs.Genres) ? d.attrs.Genres.map(String)
+          : d.attrs.Genres ? String(d.attrs.Genres).split(',').map((s) => s.trim())
+          : d.attrs.Genre ? [String(d.attrs.Genre)] : []}
+        accent={cfg.accent}
+      />
 
       <Toast message={toast} onDismiss={() => setToast(null)} />
     </motion.div>

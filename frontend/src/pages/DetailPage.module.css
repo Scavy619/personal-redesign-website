@@ -108,6 +108,13 @@
   font-weight: 500;
 }
 
+.castRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1.1rem 0 0;
+}
+
 .videos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));

@@ -1,0 +1,22 @@
+.skeleton {
+  border-radius: 10px;
+  background: linear-gradient(100deg, var(--bg-soft) 40%, #181826 50%, var(--bg-soft) 60%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+
+.shelfRow {
+  display: flex;
+  gap: 0.8rem;
+  overflow: hidden;
+  padding: 0.5rem 0 0.9rem;
+}
+
+.poster {
+  flex: 0 0 150px;
+  aspect-ratio: 2 / 3;
+}

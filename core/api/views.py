@@ -64,6 +64,13 @@ def collection(request, category):
 
 
 @api_view(["GET"])
+def tracked(request):
+    """Items with personal tracking set (status/wishlist), across categories."""
+    qs = Item.objects.filter(attrs__has_key="My status") | Item.objects.filter(attrs__has_key="Wishlist")
+    return Response({"items": ItemSerializer(qs.distinct()[:60], many=True).data})
+
+
+@api_view(["GET"])
 def item_detail(request, category, ext_id):
     if not _cfg_or_404(category):
         return Response({"detail": "Unknown category."}, status=status.HTTP_404_NOT_FOUND)
@@ -119,7 +126,7 @@ def saved_item_detail(request, category, item_id):
 @api_view(["PATCH"])
 @csrf_protect
 def item_update(request, item_id):
-    """Update my rating/review on a saved item."""
+    """Update my rating/review, and/or merge keys into attrs (attrs_merge)."""
     try:
         item = Item.objects.get(id=item_id)
     except Item.DoesNotExist:
@@ -127,15 +134,125 @@ def item_update(request, item_id):
     ser = ItemSerializer(item, data=request.data, partial=True)
     ser.is_valid(raise_exception=True)
     ser.save()
-    return Response({"item": ser.data})
+    merge = request.data.get("attrs_merge")
+    if isinstance(merge, dict):
+        attrs = dict(item.attrs or {})
+        for k, v in merge.items():
+            if v is None:
+                attrs.pop(str(k), None)
+            else:
+                attrs[str(k)] = v
+        item.attrs = attrs
+        item.save(update_fields=["attrs", "updated_at"])
+    return Response({"item": ItemSerializer(item).data})
 
 
 @api_view(["GET"])
 def stats(request):
+    """Aggregate stats for the profile + dashboard: one call, everything."""
+    from django.db.models import Avg
+    from django.db.models.functions import TruncMonth
+
     counts = {c["category"]: c["n"] for c in
               Item.objects.values("category").annotate(n=Count("id"))}
     posts = Post.objects.filter(published=True).count()
-    return Response({"counts": counts, "posts": posts})
+
+    rated_qs = Item.objects.filter(rating__isnull=False)
+    avg_by_cat = {
+        r["category"]: round(r["avg"], 1)
+        for r in rated_qs.values("category").annotate(avg=Avg("rating"))
+    }
+    histogram = {str(n): 0 for n in range(1, 11)}
+    for r in rated_qs.values("rating").annotate(n=Count("id")):
+        histogram[str(r["rating"])] = r["n"]
+
+    def listy(val):
+        if isinstance(val, (list, tuple)):
+            return [str(v) for v in val]
+        return [s.strip() for s in str(val).split(",") if s.strip()] if val else []
+
+    genre_count = {}
+    for attrs in Item.objects.exclude(attrs={}).values_list("attrs", flat=True):
+        for g in listy((attrs or {}).get("Genres")):
+            genre_count[g] = genre_count.get(g, 0) + 1
+    top_genres = sorted(genre_count.items(), key=lambda t: -t[1])[:12]
+
+    growth = [
+        {"month": r["m"].strftime("%Y-%m"), "n": r["n"]}
+        for r in Item.objects.annotate(m=TruncMonth("created_at"))
+        .values("m").annotate(n=Count("id")).order_by("m")
+    ]
+
+    activity = [
+        {
+            "type": "item", "category": it.category, "title": it.title,
+            "id": it.id, "external_id": it.external_id, "cover": it.cover_url,
+            "rating": it.rating, "at": it.created_at,
+        }
+        for it in Item.objects.order_by("-created_at")[:8]
+    ] + [
+        {"type": "post", "kind": p.kind, "title": p.title, "slug": p.slug, "at": p.created_at}
+        for p in Post.objects.filter(published=True).order_by("-created_at")[:4]
+    ]
+    activity.sort(key=lambda a: a["at"], reverse=True)
+
+    reviews = Item.objects.exclude(review="").count()
+    return Response({
+        "counts": counts,
+        "posts": posts,
+        "rated": rated_qs.count(),
+        "reviews": reviews,
+        "avg_by_category": avg_by_cat,
+        "histogram": histogram,
+        "top_genres": [{"genre": g, "n": n} for g, n in top_genres],
+        "growth": growth,
+        "activity": activity[:10],
+    })
+
+
+DISCOVER_CATEGORIES = ["games", "movies", "tv", "tv-anime"]
+
+
+@api_view(["GET"])
+def discover(request):
+    """Discovery rows: trending per category + 'because you loved X'."""
+    owned = {
+        cat: set(Item.objects.filter(category=cat).values_list("external_id", flat=True))
+        for cat in DISCOVER_CATEGORIES
+    }
+
+    def fresh(cat, cards):
+        return [c for c in (cards or []) if str(c.get("id")) not in owned[cat]][:16]
+
+    rows = []
+    for cat in DISCOVER_CATEGORIES:
+        src = get_source(cat)
+        try:
+            trending = fresh(cat, src.browse())
+        except Exception:
+            trending = []
+        if trending:
+            rows.append({"kind": "trending", "category": cat, "cards": trending})
+
+        loved = (
+            Item.objects.filter(category=cat, rating__isnull=False)
+            .order_by("-rating", "-created_at").first()
+        )
+        if loved:
+            genres = loved.attrs.get("Genres")
+            genre = (genres[0] if isinstance(genres, list) and genres
+                     else str(genres).split(",")[0].strip() if genres else None)
+            if genre:
+                try:
+                    cards = fresh(cat, src.search(genre))
+                except Exception:
+                    cards = []
+                if cards:
+                    rows.append({
+                        "kind": "because", "category": cat,
+                        "seed": loved.title, "genre": genre, "cards": cards,
+                    })
+    return Response({"rows": rows})
 
 
 @api_view(["GET"])

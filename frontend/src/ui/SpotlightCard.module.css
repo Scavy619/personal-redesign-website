@@ -1,0 +1,21 @@
+.card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.spot {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 14%, transparent),
+    transparent 65%
+  );
+}
+
+.card:hover .spot { opacity: 1; }

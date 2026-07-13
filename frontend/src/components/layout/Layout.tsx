@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import { SiteHeader } from './SiteHeader'
 import { CommandPalette } from '../shared/CommandPalette'
+import { ScrollProgress } from '../../ui/ScrollProgress'
 import { ENTRY_KINDS, groupForPath } from '../../nav'
 import styles from './Layout.module.css'
 
@@ -23,6 +24,7 @@ export function Layout() {
 
   return (
     <div className={styles.shell}>
+      <ScrollProgress />
       <SiteHeader />
       <CommandPalette />
       <main className={`container ${styles.main}`}>

@@ -1,0 +1,81 @@
+.shelfWrap { margin-top: 0.4rem; }
+
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+  padding: 0 1.2rem;
+  min-height: 190px;
+}
+
+.spine {
+  position: relative;
+  width: 44px;
+  height: 170px;
+  border-radius: 4px 4px 0 0;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.14), transparent 22%, rgba(0, 0, 0, 0.3) 90%),
+    var(--tone);
+  border: 1px solid rgba(0, 0, 0, 0.4);
+  box-shadow: inset -3px 0 6px rgba(0, 0, 0, 0.35), var(--shadow-1);
+  transform: rotate(var(--lean, 0deg));
+  transform-origin: bottom center;
+  transition: transform 240ms var(--ease-spring), box-shadow 240ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.spine:hover {
+  transform: translateY(-10px) rotate(0deg);
+  box-shadow: var(--shadow-2), 0 0 18px rgba(245, 158, 11, 0.25);
+  z-index: 2;
+}
+
+.spineTitle {
+  writing-mode: vertical-rl;
+  font-family: 'Space Grotesk Variable', serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #f5ecd9;
+  max-height: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spineStar {
+  position: absolute;
+  bottom: 5px;
+  font-size: 0.58rem;
+  color: #f5c96b;
+}
+
+.facing {
+  width: 96px;
+  height: 144px;
+  margin-left: 0.7rem;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-1);
+  transform: rotate(1.5deg);
+  transition: transform 240ms var(--ease-spring);
+}
+
+.facing:hover { transform: rotate(0deg) translateY(-8px); }
+
+.facing img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.plank {
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #4a3524, #33241a);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}

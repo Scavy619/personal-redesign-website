@@ -15,6 +15,13 @@ export function SiteHeader() {
             Home of <span className="accent-text">Scavy</span>
           </span>
         </Link>
+        <button
+          className={styles.searchHint}
+          onClick={() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))}
+          title="Search (Ctrl+K)"
+        >
+          🔍 <kbd>Ctrl K</kbd>
+        </button>
         <nav className={styles.nav}>
           {NAV.map((tab) => (
             <Link

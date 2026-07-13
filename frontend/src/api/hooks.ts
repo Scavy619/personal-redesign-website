@@ -63,12 +63,38 @@ export function useSavedItem(category: string, id: string) {
   return useFetch<{ item: SavedItem }>(`/api/${category}/saved/${id}/`)
 }
 
-export function updateItem(id: number, data: { rating?: number | null; review?: string }) {
+export function updateItem(
+  id: number,
+  data: { rating?: number | null; review?: string; attrs_merge?: Record<string, unknown> },
+) {
   return apiPatch<{ item: SavedItem }>(`/api/items/${id}/`, data)
 }
 
+export interface StatsResponse {
+  counts: Record<string, number>
+  posts: number
+  rated: number
+  reviews: number
+  avg_by_category: Record<string, number>
+  histogram: Record<string, number>
+  top_genres: { genre: string; n: number }[]
+  growth: { month: string; n: number }[]
+  activity: {
+    type: 'item' | 'post'
+    title: string
+    at: string
+    category?: string
+    id?: number
+    external_id?: string
+    cover?: string
+    rating?: number | null
+    kind?: string
+    slug?: string
+  }[]
+}
+
 export function useStats() {
-  return useFetch<{ counts: Record<string, number>; posts: number }>('/api/stats/')
+  return useFetch<StatsResponse>('/api/stats/')
 }
 
 export function useGamesAnalytics() {

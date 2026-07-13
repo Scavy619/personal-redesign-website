@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { usePosts } from '../api/hooks'
+import { MysticAmbience } from '../components/mystic/MysticAmbience'
 import { Loading, Notice } from '../components/shared/Notice'
 import { SubTabs } from '../components/shared/SubTabs'
 import { youtubeId } from '../lib/youtube'
@@ -28,6 +29,7 @@ export function EntriesPage({ kind, title, tagline, icon, subtabsOf }: Props) {
 
   return (
     <div>
+      {kind === 'journal' && <MysticAmbience />}
       <h1 className={styles.title}><span>{icon}</span> {title}</h1>
       <p className={styles.tagline}>{tagline}</p>
 

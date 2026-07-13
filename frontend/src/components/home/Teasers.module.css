@@ -1,0 +1,112 @@
+.pair {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 0.9rem;
+  margin-top: 2rem;
+}
+
+.mystic {
+  position: relative;
+  overflow: hidden;
+  min-height: 170px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(234, 179, 8, 0.25);
+  background:
+    radial-gradient(600px 200px at 20% 110%, rgba(234, 179, 8, 0.16), transparent 60%),
+    #0b0a12;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  padding: 1.3rem 1.5rem;
+  transition: border-color 240ms ease, box-shadow 240ms ease;
+}
+
+.mystic:hover {
+  border-color: rgba(234, 179, 8, 0.55);
+  box-shadow: 0 0 34px rgba(234, 179, 8, 0.2);
+}
+
+.fog, .fog2 {
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(closest-side, rgba(200, 190, 255, 0.07), transparent);
+  animation: drift 16s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.fog2 {
+  background: radial-gradient(closest-side, rgba(234, 179, 8, 0.06), transparent);
+  animation-duration: 22s;
+  animation-delay: -8s;
+}
+
+@keyframes drift {
+  from { transform: translate(-6%, -3%) scale(1); }
+  to { transform: translate(6%, 4%) scale(1.15); }
+}
+
+.mysticSymbols {
+  position: absolute;
+  top: 0.9rem;
+  right: 1.2rem;
+  color: rgba(234, 179, 8, 0.5);
+  letter-spacing: 0.5em;
+  font-size: 0.9rem;
+}
+
+.mysticTitle {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #f3e4b3;
+}
+
+.mysticSub { color: var(--text-dim); font-size: 0.88rem; }
+
+.ai {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  padding: 1.3rem 1.5rem;
+  min-height: 170px;
+}
+
+.aiBadge {
+  position: absolute;
+  top: 0.9rem;
+  right: 1rem;
+  z-index: 1;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+}
+
+.aiTitle {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  background: linear-gradient(100deg, #a78bfa, #f472b6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.aiSub {
+  position: relative;
+  z-index: 1;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 720px) {
+  .pair { grid-template-columns: 1fr; }
+}

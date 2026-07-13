@@ -38,7 +38,7 @@ export function CategoryPage({ category, subtabs, wallTitle }: Props) {
   if (!cfg) return <Loading />
 
   return (
-    <div>
+    <div className={category === 'books' ? 'booksCozy' : undefined}>
       <div className={styles.head}>
         <div>
           <h1 className={styles.title}>
