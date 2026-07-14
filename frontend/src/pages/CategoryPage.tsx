@@ -29,6 +29,26 @@ function byRatingFirst(a: SavedItem, b: SavedItem) {
   return b.id - a.id
 }
 
+/** Platform display order for games — consoles newest-first, then PC, then anything else. */
+const PLATFORM_ORDER = ['PS5', 'PS4', 'PC']
+
+function platformOf(it: SavedItem): string {
+  const p = it.attrs.Platform
+  return typeof p === 'string' && p ? p : 'Other'
+}
+
+function groupByPlatform(items: SavedItem[]): { platform: string; items: SavedItem[] }[] {
+  const buckets = new Map<string, SavedItem[]>()
+  for (const it of items) {
+    const p = platformOf(it)
+    if (!buckets.has(p)) buckets.set(p, [])
+    buckets.get(p)!.push(it)
+  }
+  const known = PLATFORM_ORDER.filter((p) => buckets.has(p))
+  const rest = [...buckets.keys()].filter((p) => !PLATFORM_ORDER.includes(p)).sort()
+  return [...known, ...rest].map((platform) => ({ platform, items: buckets.get(platform)! }))
+}
+
 export function CategoryPage({ category, subtabs, wallTitle, moods }: Props) {
   const cfg = useCategoryConfig(category)
   const { data, loading, error, refresh } = useFetch<{ items: SavedItem[] }>(
@@ -52,6 +72,13 @@ export function CategoryPage({ category, subtabs, wallTitle, moods }: Props) {
       return true
     })
   }, [items, filter, activeMood])
+
+  // Games are grouped PS5 → PS4 → PC (→ other), highest rated first within each
+  // platform — `wall` is already rating-sorted, so buckets inherit that order.
+  const platformGroups = useMemo(
+    () => (category === 'games' ? groupByPlatform(wall) : null),
+    [category, wall],
+  )
 
   if (!cfg) return <Loading />
 
@@ -128,19 +155,43 @@ export function CategoryPage({ category, subtabs, wallTitle, moods }: Props) {
             />
           )}
           {wall.length === 0 && <Notice>No titles match{filter ? ` “${filter}”` : ' this mood'}.</Notice>}
-          <CardGrid>
-            {wall.map((item, i) => (
-              <ItemCard
-                key={item.id}
-                to={savedItemLink(category, item)}
-                title={item.title}
-                cover={item.cover_url || null}
-                subtitle={item.rating != null ? `★ ${item.rating}/10` : null}
-                icon={cfg.icon}
-                index={Math.min(i, 24)}
-              />
-            ))}
-          </CardGrid>
+
+          {platformGroups ? (
+            platformGroups.map((group) => (
+              <div key={group.platform} className={styles.platformGroup}>
+                <h3 className={styles.platformTitle}>
+                  {group.platform} <span className={styles.platformCount}>{group.items.length}</span>
+                </h3>
+                <CardGrid>
+                  {group.items.map((item, i) => (
+                    <ItemCard
+                      key={item.id}
+                      to={savedItemLink(category, item)}
+                      title={item.title}
+                      cover={item.cover_url || null}
+                      subtitle={item.rating != null ? `★ ${item.rating}/10` : null}
+                      icon={cfg.icon}
+                      index={Math.min(i, 24)}
+                    />
+                  ))}
+                </CardGrid>
+              </div>
+            ))
+          ) : (
+            <CardGrid>
+              {wall.map((item, i) => (
+                <ItemCard
+                  key={item.id}
+                  to={savedItemLink(category, item)}
+                  title={item.title}
+                  cover={item.cover_url || null}
+                  subtitle={item.rating != null ? `★ ${item.rating}/10` : null}
+                  icon={cfg.icon}
+                  index={Math.min(i, 24)}
+                />
+              ))}
+            </CardGrid>
+          )}
         </>
       )}
 
