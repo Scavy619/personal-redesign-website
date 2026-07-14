@@ -42,7 +42,7 @@ const router = createBrowserRouter([
       // Games — analytics + collection wall; saved-item route before :extId.
       { path: '/games', element: <Navigate to="/games/analytics" replace /> },
       { path: '/games/analytics', element: S(<AnalyticsDashboard />) },
-      { path: '/games/titles', element: S(<CategoryPage category="games" subtabs={gamesTabs} wallTitle="All games" />) },
+      { path: '/games/titles', element: S(<CategoryPage category="games" subtabs={gamesTabs} wallTitle="All games" moods />) },
       { path: '/games/item/:itemId', element: S(<SavedDetailPage category="games" basePath="/games/titles" />) },
       { path: '/games/:extId', element: S(<DetailPage category="games" basePath="/games/titles" />) },
 

@@ -9,6 +9,7 @@ import { useGamesAnalytics } from '../api/hooks'
 import { Loading, Notice } from '../components/shared/Notice'
 import { SubTabs } from '../components/shared/SubTabs'
 import { NAV } from '../nav'
+import { MOODS, moodMatches } from '../lib/moods'
 import type { GameAnalytics } from '../types'
 import { GameModal } from '../components/analytics/GameModal'
 import styles from './Analytics.module.css'
@@ -39,17 +40,10 @@ const scoreClass = (v: number | null) =>
 const byScore = (a: GameAnalytics, b: GameAnalytics) =>
   (b.metacritic ?? -1) - (a.metacritic ?? -1) || (b.steam ?? -1) - (a.steam ?? -1)
 
-const GROUPS: [string, string[]][] = [
-  ['🗡️ RPG', ['RPG', 'Action RPG']],
-  ['🔫 FPS & Shooters', ['First-Person Shooter', 'Shooter']],
-  ['♟️ Strategy', ['Strategy']],
-  ['🌍 Open World', ['Open World']],
-  ['🏗️ Simulation', ['Simulation']],
-  ['🏆 Sports', ['Sports']],
-  ['🏎️ Racing', ['Racing']],
-  ['🧭 Adventure & Platformers', ['Adventure', 'Action-Adventure', 'Platformer']],
-  ['👻 Horror, Stealth & Fighting', ['Survival Horror', 'Stealth', 'Fighting']],
-]
+const STATUS_ORDER = ['Playing', 'Completed', 'Backlog', 'Dropped']
+const STATUS_COLORS: Record<string, string> = {
+  Playing: '#3987e5', Completed: '#199e70', Backlog: '#c98500', Dropped: '#e5527a', Untracked: '#4b4b5a',
+}
 
 export function AnalyticsDashboard() {
   const { data, loading, error } = useGamesAnalytics()
@@ -61,13 +55,14 @@ export function AnalyticsDashboard() {
   const stats = useMemo(() => {
     const rated = games.filter((g) => g.metacritic != null)
     const steamRated = games.filter((g) => g.steam != null)
+    const myRated = games.filter((g) => g.rating != null)
     const genreCount: Record<string, number> = {}
     games.forEach((g) => g.genres.forEach((x) => (genreCount[x] = (genreCount[x] || 0) + 1)))
     const topGenre = Object.entries(genreCount).sort((a, b) => b[1] - a[1])[0] ?? ['—', 0]
     const best = [...rated].sort(byScore)[0] ?? null
     const avg = (arr: GameAnalytics[], f: (g: GameAnalytics) => number) =>
       arr.length ? arr.reduce((s, g) => s + f(g), 0) / arr.length : 0
-    return { rated, steamRated, genreCount, topGenre, best, avg }
+    return { rated, steamRated, myRated, genreCount, topGenre, best, avg }
   }, [games])
 
   const hits = useMemo(() => {
@@ -79,9 +74,20 @@ export function AnalyticsDashboard() {
   if (loading) return <Loading />
   if (error || !data) return <Notice>Could not load analytics.</Notice>
 
-  const { rated, steamRated, genreCount, topGenre, best, avg } = stats
+  const { rated, steamRated, myRated, genreCount, topGenre, best, avg } = stats
 
   const genresTop = Object.entries(genreCount).sort((a, b) => b[1] - a[1]).slice(0, 10)
+
+  const moodCounts = MOODS.map((m) => ({
+    mood: m, n: games.filter((g) => moodMatches(m, g.genres)).length,
+  })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n)
+
+  const statusCounts: Record<string, number> = { Playing: 0, Completed: 0, Backlog: 0, Dropped: 0, Untracked: 0 }
+  games.forEach((g) => {
+    const s = STATUS_ORDER.includes(g.myStatus) ? g.myStatus : 'Untracked'
+    statusCounts[s] += 1
+  })
+  const statusEntries = Object.entries(statusCounts).filter(([, n]) => n > 0)
   const platCount: Record<string, number> = {}
   games.forEach((g) => { const p = g.platform || 'Other'; platCount[p] = (platCount[p] || 0) + 1 })
   const platEntries = Object.entries(platCount).sort((a, b) => b[1] - a[1])
@@ -164,6 +170,18 @@ export function AnalyticsDashboard() {
             <div className={styles.statS}>Metacritic {best.metacritic}</div>
           </motion.div>
         )}
+        <motion.div
+          className={`glass ${styles.stat}`}
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.3 }}
+        >
+          <div className={styles.statK}>My avg verdict</div>
+          <div className={styles.statV}>
+            {myRated.length ? `${avg(myRated, (g) => g.rating!).toFixed(1)}/10` : '—'}
+          </div>
+          <div className={styles.statS}>{myRated.length} games I've scored</div>
+        </motion.div>
       </div>
 
       <h2 className="section-title">Charts</h2>
@@ -233,6 +251,46 @@ export function AnalyticsDashboard() {
           </div>
         </div>
         <div className={`glass ${styles.panel}`}>
+          <h3>Games by mood</h3>
+          <p className={styles.hint}>What kind of game am I in the mood for?</p>
+          <div className={styles.plot}>
+            <Bar
+              data={{
+                labels: moodCounts.map((x) => `${x.mood.icon} ${x.mood.label}`),
+                datasets: [{ data: moodCounts.map((x) => x.n), backgroundColor: C.blue, borderRadius: 4, maxBarThickness: 16 }],
+              }}
+              options={{
+                indexAxis: 'y', maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: TIP },
+                scales: { x: { grid: { color: GRID }, ticks: { precision: 0 } }, y: { grid: { display: false } } },
+              }}
+            />
+          </div>
+        </div>
+        <div className={`glass ${styles.panel}`}>
+          <h3>My status</h3>
+          <p className={styles.hint}>Playing, completed, backlog or dropped</p>
+          <div className={styles.plot}>
+            <Doughnut
+              data={{
+                labels: statusEntries.map(([s]) => s),
+                datasets: [{
+                  data: statusEntries.map(([, n]) => n),
+                  backgroundColor: statusEntries.map(([s]) => STATUS_COLORS[s]),
+                  borderColor: SURFACE, borderWidth: 2, hoverOffset: 6,
+                }],
+              }}
+              options={{
+                maintainAspectRatio: false, cutout: '62%',
+                plugins: {
+                  legend: { position: 'bottom', labels: { boxWidth: 12, boxHeight: 12, padding: 14 } },
+                  tooltip: { ...TIP, displayColors: true },
+                },
+              }}
+            />
+          </div>
+        </div>
+        <div className={`glass ${styles.panel}`}>
           <h3>Metacritic distribution</h3>
           <p className={styles.hint}>Critic score bands across the library</p>
           <div className={styles.plot}>
@@ -257,15 +315,15 @@ export function AnalyticsDashboard() {
         </div>
       </div>
 
-      <h2 className="section-title">Top 5 by category</h2>
+      <h2 className="section-title">Top 5 by mood</h2>
       <div className={styles.topGrid}>
-        {GROUPS.map(([label, genres]) => {
-          const pool = games.filter((g) => g.genres.some((x) => genres.includes(x)) && score(g) != null)
+        {MOODS.map((mood) => {
+          const pool = games.filter((g) => moodMatches(mood, g.genres) && score(g) != null)
           const top = [...pool].sort(byScore).slice(0, 5)
           if (!top.length) return null
           return (
-            <div key={label} className={`glass ${styles.topPanel}`}>
-              <h3>{label}<span className={styles.topCount}>{pool.length} rated</span></h3>
+            <div key={mood.key} className={`glass ${styles.topPanel}`}>
+              <h3>{mood.icon} {mood.label}<span className={styles.topCount}>{pool.length} rated</span></h3>
               <ol>
                 {top.map((g, i) => {
                   const sc = score(g)

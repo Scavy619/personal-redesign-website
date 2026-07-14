@@ -7,6 +7,7 @@ import { Loading, Notice } from '../components/shared/Notice'
 import { Shelf } from '../components/shared/Shelf'
 import { SubTabs } from '../components/shared/SubTabs'
 import { Toast } from '../components/shared/Toast'
+import { genresOf, moodMatches, MOODS } from '../lib/moods'
 import { savedItemLink } from '../nav'
 import type { SubTab } from '../nav'
 import type { SavedItem } from '../types'
@@ -17,23 +18,40 @@ interface Props {
   category: string
   subtabs?: SubTab[]
   wallTitle?: string
+  /** Show genre-cluster "mood" browsing chips (games only, for now). */
+  moods?: boolean
 }
 
-export function CategoryPage({ category, subtabs, wallTitle }: Props) {
+function byRatingFirst(a: SavedItem, b: SavedItem) {
+  const ar = a.rating ?? -1
+  const br = b.rating ?? -1
+  if (br !== ar) return br - ar
+  return b.id - a.id
+}
+
+export function CategoryPage({ category, subtabs, wallTitle, moods }: Props) {
   const cfg = useCategoryConfig(category)
   const { data, loading, error, refresh } = useFetch<{ items: SavedItem[] }>(
     `/api/${category}/collection/?all=1`,
   )
   const [filter, setFilter] = useState('')
+  const [mood, setMood] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
 
-  const items = data?.items ?? []
-  const recent = items.slice(0, 12)
+  const items = useMemo(() => [...(data?.items ?? [])].sort(byRatingFirst), [data])
+  const topRated = items.slice(0, 12)
+
+  const activeMood = moods ? MOODS.find((m) => m.key === mood) : undefined
+
   const wall = useMemo(() => {
     const f = filter.trim().toLowerCase()
-    return f ? items.filter((i) => i.title.toLowerCase().includes(f)) : items
-  }, [items, filter])
+    return items.filter((it) => {
+      if (f && !it.title.toLowerCase().includes(f)) return false
+      if (activeMood && !moodMatches(activeMood, genresOf(it.attrs))) return false
+      return true
+    })
+  }, [items, filter, activeMood])
 
   if (!cfg) return <Loading />
 
@@ -58,11 +76,11 @@ export function CategoryPage({ category, subtabs, wallTitle }: Props) {
         <Notice>Nothing here yet — hit “＋ Add title” to start this shelf.</Notice>
       )}
 
-      {recent.length > 0 && (
+      {topRated.length > 0 && (
         <Shelf
-          title="Recently added"
+          title="⭐ Top rated"
           icon={cfg.icon}
-          items={recent.map((it) => ({
+          items={topRated.map((it) => ({
             key: it.id,
             to: savedItemLink(category, it),
             title: it.title,
@@ -72,9 +90,33 @@ export function CategoryPage({ category, subtabs, wallTitle }: Props) {
         />
       )}
 
+      {moods && items.length > 0 && (
+        <div className={styles.moodRow}>
+          <span className={styles.moodLabel}>Browse by mood</span>
+          <button
+            className={!mood ? `${styles.moodChip} ${styles.moodChipOn}` : styles.moodChip}
+            onClick={() => setMood(null)}
+          >
+            All
+          </button>
+          {MOODS.map((m) => (
+            <button
+              key={m.key}
+              className={mood === m.key ? `${styles.moodChip} ${styles.moodChipOn}` : styles.moodChip}
+              onClick={() => setMood(mood === m.key ? null : m.key)}
+            >
+              {m.icon} {m.label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {items.length > 0 && (
         <>
-          <h2 className="section-title">{wallTitle ?? `All ${cfg.label.toLowerCase()}`} · {items.length}</h2>
+          <h2 className="section-title">
+            {activeMood ? `${activeMood.icon} ${activeMood.label}` : wallTitle ?? `All ${cfg.label.toLowerCase()}`}
+            {' '}· {wall.length}
+          </h2>
           {items.length > 12 && (
             <input
               className={`glass ${styles.filterInput}`}
@@ -85,7 +127,7 @@ export function CategoryPage({ category, subtabs, wallTitle }: Props) {
               aria-label="Filter collection"
             />
           )}
-          {wall.length === 0 && <Notice>No titles match “{filter}”.</Notice>}
+          {wall.length === 0 && <Notice>No titles match{filter ? ` “${filter}”` : ' this mood'}.</Notice>}
           <CardGrid>
             {wall.map((item, i) => (
               <ItemCard

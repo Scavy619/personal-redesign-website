@@ -91,4 +91,6 @@ export interface GameAnalytics {
   dev: string
   pub: string
   esrb: string
+  rating: number | null
+  myStatus: string
 }

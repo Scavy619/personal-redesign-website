@@ -51,5 +51,7 @@ def build_games_analytics():
             "dev": ", ".join(listy(a.get("Developers"))),
             "pub": ", ".join(listy(a.get("Publishers"))),
             "esrb": a.get("Age rating") or "",
+            "rating": it.rating,
+            "myStatus": a.get("My status") or "",
         })
     return games
