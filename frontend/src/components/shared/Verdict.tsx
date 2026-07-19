@@ -3,6 +3,7 @@ import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { motion } from 'framer-motion'
 import { updateItem } from '../../api/hooks'
+import { celebrate } from '../../lib/confetti'
 import type { SavedItem } from '../../types'
 import styles from './Verdict.module.css'
 
@@ -27,6 +28,7 @@ export function Verdict({ item }: { item: SavedItem }) {
       setRating(res.item.rating)
       setReview(res.item.review)
       setEditing(false)
+      if ((res.item.rating ?? 0) >= 9) celebrate()
     } finally {
       setBusy(false)
     }

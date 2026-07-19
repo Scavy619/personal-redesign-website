@@ -3,12 +3,14 @@ import { Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import { SiteHeader } from './SiteHeader'
 import { CommandPalette } from '../shared/CommandPalette'
 import { ScrollProgress } from '../../ui/ScrollProgress'
+import { useSmoothScroll } from '../../lib/useSmoothScroll'
 import { ENTRY_KINDS, groupForPath } from '../../nav'
 import styles from './Layout.module.css'
 
 const DEFAULT_ACCENT = '#8b5cf6'
 
 export function Layout() {
+  useSmoothScroll()
   const location = useLocation()
   const [params] = useSearchParams()
 
