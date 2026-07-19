@@ -13,6 +13,35 @@ import styles from './Profile.module.css'
 
 interface Achievement { icon: string; name: string; desc: string; earned: boolean }
 
+const STORY: { icon: string; title: string; body: string; accent: string; wide?: boolean }[] = [
+  {
+    icon: '✍️', title: 'The Storyteller', accent: '#f43f5e',
+    body: "Writing is where it all began. I've been part of the Mumbai Writers' Association guild since my college days, and the road since has run through Bollywood and regional projects of every shape — newsrooms and post-production floors, a script supervisor's chair on working sets, plays under the lights of Prithvi Theatre, and the writers' rooms of TV series. Different mediums, same job: build a world, fill it with characters worth caring about, and make it resonate.",
+    wide: true,
+  },
+  {
+    icon: '🎮', title: 'Player Two, Ready', accent: '#8b5cf6',
+    body: "Games, movies and anime are more than entertainment to me — they're culture, inspiration, and some of the best lessons in people and emotion I've ever had. I game on PC and PlayStation, and I love a good online session — hit me up for a party invite.",
+  },
+  {
+    icon: '🧠', title: 'The Techie Bit', accent: '#38bdf8',
+    body: "I built and host this website myself — it's my playground as much as my library. These days I'm deep into AI and cybersecurity, learning by building and breaking things. Creativity plus technology is the whole point: make things that work, then make them mean something.",
+  },
+  {
+    icon: '⚽', title: 'The Beautiful Game', accent: '#22c55e',
+    body: "Football has my whole heart — international nights and league weekends alike. It starts at home: the Indian national team and Jamshedpur FC, and a stubborn dream of watching India qualify for a World Cup. And yes — I'm a Liverpool fan. The comebacks, the relentless pressing, eleven playing as one: that's not just football, that's a mindset I carry everywhere. When the cricket's on? Team India, always.",
+    wide: true,
+  },
+  {
+    icon: '🐾', title: 'Four-Legged Loyalties', accent: '#f59e0b',
+    body: "Proud former pet parent. The companionship animals bring is unmatched, and I'll happily derail any conversation to talk about them.",
+  },
+  {
+    icon: '🤝', title: "Let's Connect", accent: '#ec4899',
+    body: "If you can talk games, films, anime, tech, football, writing — or just life — we'll get along. I'm open to conversations, collaborations and writing work, and I offer free legal consultation to anyone who needs it.",
+  },
+]
+
 function levelFromXp(xp: number) {
   const level = Math.max(1, Math.floor(Math.sqrt(xp / 120)))
   const currFloor = 120 * level * level
@@ -70,12 +99,18 @@ export function Profile() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
         >
-          <div className={styles.avatar}>🐾</div>
+          <img
+            src="/static/core/profile.jpg"
+            alt="Scavy"
+            className={styles.avatarImg}
+            onError={(e) => { (e.target as HTMLImageElement).outerHTML = '<div class="' + styles.avatar + '">🐾</div>' }}
+          />
           <div>
             <h1 className={styles.name}>Scavy</h1>
-            <p className={styles.sub}>Curator of the castle · est. 2026</p>
+            <p className={styles.sub}>Storyteller · Gamer · Techie · Curator of this castle</p>
             <div className={styles.contact}>
-              <a className="chip" href="mailto:bittu.parashar619@gmail.com">✉️ bittu.parashar619@gmail.com</a>
+              <a className="chip" href="mailto:sindhusmonk@gmail.com">✉️ sindhusmonk@gmail.com</a>
+              <a className="chip" href="tel:+918588873768">📞 +91 85888 73768</a>
             </div>
           </div>
           <div className={styles.xp}>
@@ -91,6 +126,37 @@ export function Profile() {
       </div>
 
       <SubTabs tabs={profileTabs} />
+
+      <Reveal>
+        <p className={styles.lede}>
+          I'm a creative mind with an incurable love for stories — the ones we play, the ones
+          we watch, and the ones I get to write. This site is my castle: a window into what I
+          collect, what I build, and what I'd happily talk about for hours. If you're here,
+          you're already curious — and that's the best starting point I know.
+        </p>
+      </Reveal>
+
+      <Reveal>
+        <div className={styles.storyGrid}>
+          {STORY.map((sct) => (
+            <SpotlightCard
+              key={sct.title}
+              className={`glass ${styles.storyCard} ${sct.wide ? styles.storyWide : ''}`}
+              style={{ '--accent': sct.accent } as React.CSSProperties}
+            >
+              <span className={styles.storyIcon}>{sct.icon}</span>
+              <h3 className={styles.storyTitle}>{sct.title}</h3>
+              <p className={styles.storyBody}>{sct.body}</p>
+              {sct.title === "Let's Connect" && (
+                <div className={styles.storyContact}>
+                  <a className="chip chip--accent" href="mailto:sindhusmonk@gmail.com">✉️ sindhusmonk@gmail.com</a>
+                  <a className="chip" href="tel:+918588873768">📞 +91 85888 73768</a>
+                </div>
+              )}
+            </SpotlightCard>
+          ))}
+        </div>
+      </Reveal>
 
       {s && (
         <Reveal>

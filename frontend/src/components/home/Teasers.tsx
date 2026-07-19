@@ -17,6 +17,26 @@ export function RecentlyViewed() {
   )
 }
 
+/** "Meet the curator" strip — pulls visitors into the profile story. */
+export function AboutTeaser() {
+  return (
+    <SpotlightCard className={`glass ${styles.about}`}>
+      <Link to="/profile" className={styles.aboutLink}>
+        <img src="/static/core/profile.jpg" alt="Scavy" className={styles.aboutAvatar} />
+        <span className={styles.aboutBody}>
+          <span className={styles.aboutKicker}>THE CURATOR</span>
+          <span className={styles.aboutTitle}>A window into my mind</span>
+          <span className={styles.aboutText}>
+            Writer with the Mumbai Writers' Association guild · gamer on PC &amp; PlayStation ·
+            Liverpool faithful · building this castle while exploring AI &amp; cybersecurity.
+          </span>
+        </span>
+        <span className={styles.aboutCta}>Meet Scavy →</span>
+      </Link>
+    </SpotlightCard>
+  )
+}
+
 /** Mystic portal + AI companion placeholder, side by side. */
 export function PortalTeasers() {
   return (

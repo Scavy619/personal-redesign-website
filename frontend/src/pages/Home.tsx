@@ -7,7 +7,7 @@ import { Carousel } from '../components/home/Carousel'
 import { Masonry } from '../components/home/Masonry'
 import { Bookshelf } from '../components/home/Bookshelf'
 import { VerdictTimeline } from '../components/home/VerdictTimeline'
-import { PortalTeasers, RecentlyViewed } from '../components/home/Teasers'
+import { AboutTeaser, PortalTeasers, RecentlyViewed } from '../components/home/Teasers'
 import { Shelf, type ShelfItem } from '../components/shared/Shelf'
 import { ShelfSkeleton } from '../ui/Skeleton'
 import { Reveal } from '../ui/Reveal'
@@ -162,6 +162,10 @@ export function Home() {
           <VerdictTimeline items={all} />
         </Reveal>
       )}
+
+      <Reveal>
+        <AboutTeaser />
+      </Reveal>
 
       <Reveal>
         <PortalTeasers />

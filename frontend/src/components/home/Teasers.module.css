@@ -1,3 +1,64 @@
+.about {
+  margin-top: 2rem;
+  border-left: 3px solid var(--accent);
+}
+
+.aboutLink {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.1rem 1.4rem;
+  flex-wrap: wrap;
+}
+
+.aboutAvatar {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  border: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 30%, transparent);
+  transition: transform 240ms var(--ease-spring);
+}
+
+.about:hover .aboutAvatar { transform: scale(1.07) rotate(-2deg); }
+
+.aboutBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 260px;
+}
+
+.aboutKicker {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: var(--text-dim);
+}
+
+.aboutTitle {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.aboutText {
+  color: var(--text-dim);
+  font-size: 0.88rem;
+  max-width: 640px;
+}
+
+.aboutCta {
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
 .pair {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
