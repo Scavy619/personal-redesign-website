@@ -13,15 +13,12 @@ export default defineConfig(({ command }) => ({
     },
   },
   build: {
+    // Vite's default content-hashed filenames keep entry and chunk import
+    // URLs consistent — fixed names once caused the entry to load twice
+    // (hashed URL from HTML + unhashed "./app.js" from chunk imports),
+    // duplicating React/Router at runtime. Django serves the generated
+    // index.html, so no fixed names are needed.
     outDir: '../core/static/core/dist',
     emptyOutDir: true,
-    rollupOptions: {
-      output: {
-        // Fixed names: WhiteNoise's manifest storage does the content-hashing.
-        entryFileNames: 'assets/app.js',
-        chunkFileNames: 'assets/[name].js',
-        assetFileNames: 'assets/[name][extname]',
-      },
-    },
   },
 }))
