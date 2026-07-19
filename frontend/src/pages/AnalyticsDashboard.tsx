@@ -6,8 +6,10 @@ import {
 } from 'chart.js'
 import { Bar, Doughnut, Line } from 'react-chartjs-2'
 import { useGamesAnalytics } from '../api/hooks'
+import { AddTitleModal } from '../components/shared/AddTitleModal'
 import { Loading, Notice } from '../components/shared/Notice'
 import { SubTabs } from '../components/shared/SubTabs'
+import { Toast } from '../components/shared/Toast'
 import { NAV } from '../nav'
 import { MOODS, moodMatches } from '../lib/moods'
 import type { GameAnalytics } from '../types'
@@ -46,9 +48,11 @@ const STATUS_COLORS: Record<string, string> = {
 }
 
 export function AnalyticsDashboard() {
-  const { data, loading, error } = useGamesAnalytics()
+  const { data, loading, error, refresh } = useGamesAnalytics()
   const [openId, setOpenId] = useState<number | null>(null)
   const [query, setQuery] = useState('')
+  const [adding, setAdding] = useState(false)
+  const [toast, setToast] = useState<string | null>(null)
 
   const games = useMemo(() => data?.games ?? [], [data])
 
@@ -119,26 +123,29 @@ export function AnalyticsDashboard() {
           </p>
           <SubTabs tabs={NAV.find((g) => g.label === 'Games')?.subtabs ?? []} />
         </div>
-        <div className={styles.search}>
-          <span className={styles.lens}>🔍</span>
-          <input
-            type="search"
-            placeholder="Search your games…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search games"
-          />
-          {hits && (
-            <div className={`glass ${styles.pop}`} role="listbox">
-              {hits.length === 0 && <button disabled>No matches</button>}
-              {hits.map((g) => (
-                <button key={g.id} onClick={() => { setOpenId(g.id); setQuery('') }}>
-                  <span>{g.title}</span>
-                  <span className={styles.popSub}>{g.platform}{g.year ? ` · ${g.year}` : ''}</span>
-                </button>
-              ))}
-            </div>
-          )}
+        <div className={styles.headTools}>
+          <button className="btn-accent" onClick={() => setAdding(true)}>＋ Add title</button>
+          <div className={styles.search}>
+            <span className={styles.lens}>🔍</span>
+            <input
+              type="search"
+              placeholder="Search your games…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search games"
+            />
+            {hits && (
+              <div className={`glass ${styles.pop}`} role="listbox">
+                {hits.length === 0 && <button disabled>No matches</button>}
+                {hits.map((g) => (
+                  <button key={g.id} onClick={() => { setOpenId(g.id); setQuery('') }}>
+                    <span>{g.title}</span>
+                    <span className={styles.popSub}>{g.platform}{g.year ? ` · ${g.year}` : ''}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -352,6 +359,15 @@ export function AnalyticsDashboard() {
       </div>
 
       <GameModal game={openGame} onClose={() => setOpenId(null)} />
+      <AddTitleModal
+        category="games"
+        label="Games"
+        placeholder="Search games…"
+        open={adding}
+        onClose={() => setAdding(false)}
+        onAdded={(msg) => { setToast(msg); refresh() }}
+      />
+      <Toast message={toast} onDismiss={() => setToast(null)} />
     </div>
   )
 }

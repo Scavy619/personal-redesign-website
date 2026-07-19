@@ -13,6 +13,13 @@
 
 .tagline { color: var(--text-dim); margin: 0.25rem 0 0; }
 
+.headTools {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
 .search { position: relative; width: min(340px, 100%); }
 
 .search input {
