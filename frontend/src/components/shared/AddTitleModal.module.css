@@ -88,3 +88,146 @@
   font-weight: 700;
   color: var(--accent);
 }
+
+.modes {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.9rem;
+}
+
+.modePill {
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.modePill:hover { color: var(--text); border-color: var(--accent); }
+
+.modePillOn {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(120deg, var(--accent), var(--accent-2));
+}
+
+.help {
+  margin: 0 0 0.6rem;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.help code {
+  background: var(--bg-soft);
+  border-radius: 5px;
+  padding: 0.1rem 0.4rem;
+}
+
+.textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.7rem 0.9rem;
+  resize: vertical;
+  line-height: 1.6;
+  outline: none;
+  margin-bottom: 0.8rem;
+}
+
+.textarea:focus {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.quickRow {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 10px;
+}
+
+.quickRow img {
+  width: 38px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.quickBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.linkBtn {
+  margin-left: auto;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0;
+}
+
+.linkBtn:hover { text-decoration: underline; }
+
+.manualForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  overflow-y: auto;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+
+.field input,
+.field textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.5rem 0.75rem;
+  outline: none;
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.fieldRow {
+  display: flex;
+  gap: 0.7rem;
+}
+
+.fieldRow .field:first-child input { width: 90px; }
+
+.grow { flex: 1; }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.check input { accent-color: var(--accent); }
+
+.manualForm .btn-accent,
+.manualForm button:last-child { align-self: flex-start; }

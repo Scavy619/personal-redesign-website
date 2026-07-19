@@ -59,6 +59,24 @@ export function saveItem(category: string, extId: string) {
   return apiPost<{ item: SavedItem; message: string }>(`/api/${category}/${extId}/save/`)
 }
 
+export interface QuickAddResult {
+  input: string
+  status: 'added' | 'exists' | 'not_found' | 'error'
+  matched_title?: string
+  item?: SavedItem
+}
+
+export function quickAdd(category: string, titles: string[]) {
+  return apiPost<{ results: QuickAddResult[] }>(`/api/${category}/quick-add/`, { titles })
+}
+
+export function manualAdd(
+  category: string,
+  data: { title: string; year?: string; cover_url?: string; summary?: string; notes?: string; fetch_cover?: boolean },
+) {
+  return apiPost<{ item: SavedItem; message: string }>(`/api/${category}/manual-add/`, data)
+}
+
 export function useSavedItem(category: string, id: string) {
   return useFetch<{ item: SavedItem }>(`/api/${category}/saved/${id}/`)
 }

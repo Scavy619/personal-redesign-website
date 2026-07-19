@@ -10,8 +10,11 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
+import time
+
 from ..analytics import build_games_analytics
 from ..categories import CATEGORIES, MYSTIC
+from ..matching import parse_title_line, pick_best
 from ..models import Item, Post
 from ..saving import save_detail_to_collection
 from ..serializers import ItemSerializer, PostDetailSerializer, PostListSerializer
@@ -253,6 +256,96 @@ def discover(request):
                         "seed": loved.title, "genre": genre, "cards": cards,
                     })
     return Response({"rows": rows})
+
+
+@api_view(["POST"])
+@csrf_protect
+def quick_add(request, category):
+    """Batch add-by-name: search, best-match, fetch details, save — per line."""
+    if not _cfg_or_404(category):
+        return Response({"detail": "Unknown category."}, status=status.HTTP_404_NOT_FOUND)
+    titles = request.data.get("titles")
+    if not isinstance(titles, list) or not titles:
+        return Response({"detail": "Send {'titles': [...]}."}, status=status.HTTP_400_BAD_REQUEST)
+    if len(titles) > 30:
+        return Response({"detail": "Max 30 titles per batch."}, status=status.HTTP_400_BAD_REQUEST)
+
+    src = get_source(category)
+    results = []
+    for i, raw in enumerate(titles):
+        line = str(raw).strip()
+        if not line:
+            continue
+        title, year = parse_title_line(line)
+        entry = {"input": line}
+        try:
+            card = pick_best(src.search(title), title, year, strict=True)
+            if not card:
+                entry["status"] = "not_found"
+            else:
+                d = src.detail(card["id"])
+                if not d:
+                    entry["status"] = "not_found"
+                else:
+                    item, created = save_detail_to_collection(category, card["id"], d)
+                    entry["status"] = "added" if created else "exists"
+                    entry["matched_title"] = d["title"]
+                    entry["item"] = ItemSerializer(item).data
+        except Exception:
+            entry["status"] = "error"
+        results.append(entry)
+        if i < len(titles) - 1:
+            time.sleep(0.4)  # stay polite to rate-limited APIs (Jikan)
+    return Response({"results": results})
+
+
+@api_view(["POST"])
+@csrf_protect
+def manual_add(request, category):
+    """Create a title by hand for anything the public APIs don't know."""
+    cfg = _cfg_or_404(category)
+    if not cfg:
+        return Response({"detail": "Unknown category."}, status=status.HTTP_404_NOT_FOUND)
+    title = str(request.data.get("title") or "").strip()
+    if not title:
+        return Response({"detail": "Title is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+    year = str(request.data.get("year") or "").strip()
+    cover_url = str(request.data.get("cover_url") or "").strip()
+    summary = str(request.data.get("summary") or "").strip()
+    notes = str(request.data.get("notes") or "").strip()
+
+    if not cover_url and request.data.get("fetch_cover", True):
+        src = get_source(category)
+        try:
+            card = pick_best(src.search(title), title, int(year) if year.isdigit() else None)
+            if card and card.get("cover"):
+                cover_url = card["cover"]
+        except Exception:
+            pass
+
+    attrs = {k: v for k, v in {"Released": year, "Notes": notes}.items() if v}
+    base = f"{slugify(title)[:280] or 'item'}-manual"
+    slug, n = base, 2
+    while Item.objects.filter(category=category, slug=slug).exists():
+        slug, n = f"{base}-{n}", n + 1
+    item = Item.objects.create(
+        category=category,
+        title=title,
+        slug=slug,
+        cover_url=cover_url,
+        summary=summary[:2000],
+        external_source="manual",
+        external_id="",
+        attrs=attrs,
+    )
+    return Response(
+        {
+            "item": ItemSerializer(item).data,
+            "message": f"“{title}” added to your {cfg['label']} collection.",
+        },
+        status=status.HTTP_201_CREATED,
+    )
 
 
 @api_view(["GET"])

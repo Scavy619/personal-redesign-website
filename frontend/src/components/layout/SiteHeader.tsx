@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
+import { GlobalAdd } from '../shared/GlobalAdd'
 import { NAV, groupForPath } from '../../nav'
 import styles from './SiteHeader.module.css'
 
@@ -22,6 +23,7 @@ export function SiteHeader() {
         >
           🔍 <kbd>Ctrl K</kbd>
         </button>
+        <GlobalAdd />
         <nav className={styles.nav}>
           {NAV.map((tab) => (
             <Link

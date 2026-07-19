@@ -4,11 +4,11 @@ Idempotent: uses the same get_or_create save path as the API, so re-running
 never duplicates. Prints a per-title report and lists misses at the end.
 """
 
-import re
 import time
 
 from django.core.management.base import BaseCommand
 
+from core.matching import pick_best
 from core.saving import save_detail_to_collection
 from core.sources import get_source
 
@@ -44,30 +44,6 @@ BOOKS = [
 ]
 
 LISTS = [("movies", MOVIES), ("tv", TV), ("tv-anime", ANIME), ("books", BOOKS)]
-
-
-def _norm(s):
-    return re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
-
-
-def _year_of(card):
-    m = re.search(r"(19|20)\d\d", str(card.get("subtitle") or ""))
-    return int(m.group(0)) if m else None
-
-
-def pick_best(cards, title, year):
-    """Best match: exact normalized title first, then year proximity, then rank."""
-    want = _norm(title)
-    scored = []
-    for rank, c in enumerate(cards):
-        got = _norm(c.get("title"))
-        title_score = 0 if got == want else (1 if want in got or got in want else 2)
-        cy = _year_of(c)
-        year_score = 0 if (year and cy == year) else (1 if not year or not cy else 2)
-        scored.append((title_score, year_score, rank, c))
-    scored.sort(key=lambda t: t[:3])
-    best = scored[0] if scored else None
-    return best[3] if best and best[0] < 2 else (cards[0] if cards else None)
 
 
 class Command(BaseCommand):

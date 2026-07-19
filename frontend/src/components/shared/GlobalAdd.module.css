@@ -1,0 +1,45 @@
+.addBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.32rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 30%, transparent), transparent);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms var(--ease-spring);
+}
+
+.addBtn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 30%, transparent);
+  transform: translateY(-1px);
+}
+
+.pickRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.8rem;
+}
+
+.pick {
+  padding: 0.26rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: color 130ms ease, border-color 130ms ease, background 130ms ease;
+}
+
+.pick:hover { color: var(--text); border-color: var(--accent); }
+
+.pickOn {
+  color: #fff;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--accent) 65%, #000);
+}

@@ -12,7 +12,9 @@ urlpatterns = [
     path("games/analytics/", views.games_analytics, name="api_games_analytics"),
     path("posts/", views.posts, name="api_posts"),
     path("posts/<slug:slug>/", views.post_detail, name="api_post_detail"),
-    # Order matters: "collection"/"saved" must not be swallowed by <str:ext_id>.
+    # Order matters: fixed segments must not be swallowed by <str:ext_id>.
+    path("<str:category>/quick-add/", views.quick_add, name="api_quick_add"),
+    path("<str:category>/manual-add/", views.manual_add, name="api_manual_add"),
     path("<str:category>/collection/", views.collection, name="api_collection"),
     path("<str:category>/saved/<int:item_id>/", views.saved_item_detail, name="api_saved_item"),
     path("<str:category>/<str:ext_id>/save/", views.item_save, name="api_item_save"),
