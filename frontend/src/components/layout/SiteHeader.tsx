@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { authLogout, useAuth } from '../../api/auth'
+import { AuthModal } from '../shared/AuthModal'
 import { GlobalAdd } from '../shared/GlobalAdd'
 import { NAV, groupForPath } from '../../nav'
 import styles from './SiteHeader.module.css'
@@ -6,6 +9,12 @@ import styles from './SiteHeader.module.css'
 export function SiteHeader() {
   const location = useLocation()
   const active = groupForPath(location.pathname)
+  const { user, ready, refresh } = useAuth()
+  const [authOpen, setAuthOpen] = useState(false)
+
+  function logout() {
+    authLogout().finally(refresh)
+  }
 
   return (
     <header className={styles.header}>
@@ -23,7 +32,22 @@ export function SiteHeader() {
         >
           🔍 <kbd>Ctrl K</kbd>
         </button>
-        <GlobalAdd />
+        {user?.is_staff && <GlobalAdd />}
+        {ready && (
+          user ? (
+            <span className={styles.account}>
+              <span className={styles.accountName}>
+                {user.is_staff ? '⭐ ' : ''}{user.username}
+              </span>
+              <button className={styles.accountBtn} onClick={logout}>Log out</button>
+            </span>
+          ) : (
+            <button className={styles.accountBtn} onClick={() => setAuthOpen(true)}>
+              🔑 Log in
+            </button>
+          )
+        )}
+        <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
         <nav className={styles.nav}>
           {NAV.map((tab) => (
             <Link

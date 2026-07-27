@@ -176,3 +176,91 @@
 .scMid { background: rgba(250, 204, 21, 0.13); color: #facc15; }
 .scLo { background: rgba(248, 113, 113, 0.14); color: #f87171; }
 .scNa { background: rgba(255, 255, 255, 0.06); color: var(--text-dim); }
+
+/* Top 20 Games */
+.topGamesGrid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  margin-top: 1rem;
+}
+
+.topGameCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  overflow: hidden;
+  transition: all 0.2s;
+}
+
+.topGameCard:hover {
+  border-color: var(--accent);
+  background: rgba(57, 135, 229, 0.08);
+}
+
+.topGameRank {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  background: var(--accent);
+  color: #000;
+  font-weight: 800;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.45rem;
+  border-radius: 6px;
+  z-index: 2;
+}
+
+.topGameImg {
+  width: 100%;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.topGameInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.topGameTitle {
+  font-weight: 700;
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+
+.topGameMeta {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+.topGameMeta span {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+}
+
+.topGameScore {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.topGameScore span {
+  font-weight: 800;
+  font-size: 0.8rem;
+  padding: 0.2rem 0.35rem;
+  border-radius: 6px;
+}

@@ -1,5 +1,7 @@
+from django.conf import settings
 from django.contrib.postgres.indexes import GinIndex
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 
 
@@ -78,6 +80,41 @@ class Post(models.Model):
 
     def __str__(self):
         return f"[{self.get_kind_display()}] {self.title}"
+
+
+class Comment(models.Model):
+    """Member comment on a saved item's verdict or a post. One-level replies."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="comments"
+    )
+    item = models.ForeignKey(
+        Item, null=True, blank=True, on_delete=models.CASCADE, related_name="comments"
+    )
+    post = models.ForeignKey(
+        Post, null=True, blank=True, on_delete=models.CASCADE, related_name="comments"
+    )
+    parent = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.CASCADE, related_name="replies"
+    )
+    body = models.TextField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    Q(item__isnull=False, post__isnull=True)
+                    | Q(item__isnull=True, post__isnull=False)
+                ),
+                name="comment_exactly_one_target",
+            ),
+        ]
+
+    def __str__(self):
+        target = self.item or self.post
+        return f"{self.user.username} on {target}: {self.body[:40]}"
 
 
 class ExternalCache(models.Model):

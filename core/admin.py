@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import ExternalCache, Item, Post
+from .models import Comment, ExternalCache, Item, Post
 
 admin.site.site_header = "Gamer's Paradise — Database"
 admin.site.site_title = "Gamer's Paradise DB"
@@ -23,6 +23,22 @@ class PostAdmin(admin.ModelAdmin):
     search_fields = ("title", "content", "tags")
     prepopulated_fields = {"slug": ("title",)}
     readonly_fields = ("created_at", "updated_at")
+
+
+@admin.register(Comment)
+class CommentAdmin(admin.ModelAdmin):
+    list_display = ("user", "target", "short_body", "parent", "created_at")
+    list_filter = ("created_at",)
+    search_fields = ("body", "user__username")
+    readonly_fields = ("created_at",)
+
+    @admin.display(description="On")
+    def target(self, obj):
+        return obj.item or obj.post
+
+    @admin.display(description="Comment")
+    def short_body(self, obj):
+        return obj.body[:60]
 
 
 @admin.register(ExternalCache)

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { motion } from 'framer-motion'
+import { useAuth } from '../../api/auth'
 import { updateItem } from '../../api/hooks'
 import { celebrate } from '../../lib/confetti'
 import type { SavedItem } from '../../types'
@@ -13,6 +14,7 @@ const LABELS: Record<number, string> = {
 }
 
 export function Verdict({ item }: { item: SavedItem }) {
+  const { user } = useAuth()
   const [rating, setRating] = useState<number | null>(item.rating)
   const [review, setReview] = useState(item.review)
   const [editing, setEditing] = useState(false)
@@ -43,9 +45,11 @@ export function Verdict({ item }: { item: SavedItem }) {
     >
       <div className={styles.head}>
         <h2 className={styles.heading}>Scavy's Verdict</h2>
-        <button className={styles.editBtn} onClick={() => setEditing((e) => !e)}>
-          {editing ? 'Cancel' : rating != null || review ? '✏️ Edit' : '✏️ Write review'}
-        </button>
+        {user?.is_staff && (
+          <button className={styles.editBtn} onClick={() => setEditing((e) => !e)}>
+            {editing ? 'Cancel' : rating != null || review ? '✏️ Edit' : '✏️ Write review'}
+          </button>
+        )}
       </div>
 
       {!editing && (

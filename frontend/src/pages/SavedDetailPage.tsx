@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useCategoryConfig, useSavedItem } from '../api/hooks'
+import { CommentSection } from '../components/shared/CommentSection'
 import { Loading, Notice } from '../components/shared/Notice'
 import { MyProgress } from '../components/shared/MyProgress'
 import { RelatedRow } from '../components/shared/RelatedRow'
@@ -96,6 +97,7 @@ export function SavedDetailPage({ category, basePath }: Props) {
 
       <MyProgress item={item} />
       <Verdict item={item} />
+      <CommentSection item={item.id} />
       <RelatedRow
         category={category}
         excludeId={item.id}

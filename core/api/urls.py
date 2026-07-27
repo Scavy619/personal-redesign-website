@@ -1,10 +1,16 @@
 from django.urls import path
 
-from . import views
+from . import auth, views
 
 urlpatterns = [
     path("categories/", views.categories, name="api_categories"),
     path("csrf/", views.csrf, name="api_csrf"),
+    path("auth/signup/", auth.signup, name="api_signup"),
+    path("auth/login/", auth.login_view, name="api_login"),
+    path("auth/logout/", auth.logout_view, name="api_logout"),
+    path("auth/me/", auth.me, name="api_me"),
+    path("comments/", views.comments, name="api_comments"),
+    path("comments/<int:comment_id>/", views.comment_detail, name="api_comment_detail"),
     path("stats/", views.stats, name="api_stats"),
     path("discover/", views.discover, name="api_discover"),
     path("tracked/", views.tracked, name="api_tracked"),

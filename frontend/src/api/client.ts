@@ -12,9 +12,17 @@ function ensureCsrf(): Promise<void> {
   return csrfReady
 }
 
+async function fail(res: Response, fallback: string): Promise<never> {
+  let detail = ''
+  try {
+    detail = String((await res.json())?.detail ?? '')
+  } catch { /* non-JSON error body */ }
+  throw new Error(detail || fallback)
+}
+
 export async function apiGet<T>(path: string): Promise<T> {
   const res = await fetch(path, { credentials: 'same-origin' })
-  if (!res.ok) throw new Error(`GET ${path} → ${res.status}`)
+  if (!res.ok) await fail(res, `GET ${path} → ${res.status}`)
   return res.json()
 }
 
@@ -29,7 +37,7 @@ async function send<T>(method: string, path: string, body?: unknown): Promise<T>
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
-  if (!res.ok) throw new Error(`${method} ${path} → ${res.status}`)
+  if (!res.ok) await fail(res, `${method} ${path} → ${res.status}`)
   return res.json()
 }
 
@@ -39,4 +47,8 @@ export function apiPost<T>(path: string, body?: unknown): Promise<T> {
 
 export function apiPatch<T>(path: string, body?: unknown): Promise<T> {
   return send<T>('PATCH', path, body)
+}
+
+export function apiDelete<T>(path: string): Promise<T> {
+  return send<T>('DELETE', path)
 }

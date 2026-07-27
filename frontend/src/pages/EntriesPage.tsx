@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import { useAuth } from '../api/auth'
 import { usePosts } from '../api/hooks'
 import { MysticAmbience } from '../components/mystic/MysticAmbience'
 import { Loading, Notice } from '../components/shared/Notice'
@@ -23,6 +24,7 @@ interface Props {
 }
 
 export function EntriesPage({ kind, title, tagline, icon, subtabsOf }: Props) {
+  const { user } = useAuth()
   const { data, loading, error } = usePosts(kind)
   const subtabs = subtabsOf ? NAV.find((g) => g.label === subtabsOf)?.subtabs : undefined
   const back = ENTRY_KINDS[kind]?.back ?? '/'
@@ -35,11 +37,13 @@ export function EntriesPage({ kind, title, tagline, icon, subtabsOf }: Props) {
 
       {subtabs && <SubTabs tabs={subtabs} />}
 
-      <div className={styles.actions}>
-        <Link to={`/entry/new?kind=${kind}&back=${encodeURIComponent(back)}`} className="btn-accent">
-          ＋ New entry
-        </Link>
-      </div>
+      {user?.is_staff && (
+        <div className={styles.actions}>
+          <Link to={`/entry/new?kind=${kind}&back=${encodeURIComponent(back)}`} className="btn-accent">
+            ＋ New entry
+          </Link>
+        </div>
+      )}
 
       {loading && <Loading />}
       {error && <Notice>Could not load entries.</Notice>}

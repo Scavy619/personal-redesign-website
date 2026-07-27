@@ -1,6 +1,7 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import { apiGet } from './api/client'
+import { AuthContext, fetchMe, type AuthUser } from './api/auth'
 import { CategoriesContext } from './api/hooks'
 import type { CategoriesResponse } from './types'
 import { Layout } from './components/layout/Layout'
@@ -93,14 +94,26 @@ const router = createBrowserRouter([
 
 export default function App() {
   const [cats, setCats] = useState<CategoriesResponse | null>(null)
+  const [user, setUser] = useState<AuthUser | null>(null)
+  const [authReady, setAuthReady] = useState(false)
+
+  const refreshAuth = useCallback(() => {
+    fetchMe()
+      .then((d) => setUser(d.user))
+      .catch(() => setUser(null))
+      .finally(() => setAuthReady(true))
+  }, [])
 
   useEffect(() => {
     apiGet<CategoriesResponse>('/api/categories/').then(setCats).catch(() => {})
-  }, [])
+    refreshAuth()
+  }, [refreshAuth])
 
   return (
     <CategoriesContext.Provider value={cats}>
-      <RouterProvider router={router} />
+      <AuthContext.Provider value={{ user, ready: authReady, refresh: refreshAuth }}>
+        <RouterProvider router={router} />
+      </AuthContext.Provider>
     </CategoriesContext.Provider>
   )
 }

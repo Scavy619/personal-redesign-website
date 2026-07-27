@@ -7,18 +7,29 @@ from django.utils.text import slugify
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 
 from rest_framework import status
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
+from rest_framework.throttling import UserRateThrottle
 
 import time
 
 from ..analytics import build_games_analytics
 from ..categories import CATEGORIES, MYSTIC
 from ..matching import parse_title_line, pick_best
-from ..models import Item, Post
+from ..models import Comment, Item, Post
 from ..saving import save_detail_to_collection
-from ..serializers import ItemSerializer, PostDetailSerializer, PostListSerializer
+from ..serializers import (
+    CommentSerializer,
+    ItemSerializer,
+    PostDetailSerializer,
+    PostListSerializer,
+)
 from ..sources import get_source
+from .permissions import IsStaff
+
+
+class CommentThrottle(UserRateThrottle):
+    rate = "10/min"
 
 
 def _cfg_or_404(category):
@@ -94,6 +105,7 @@ def item_detail(request, category, ext_id):
 
 @api_view(["POST"])
 @csrf_protect
+@permission_classes([IsStaff])
 def item_save(request, category, ext_id):
     cfg = _cfg_or_404(category)
     if not cfg:
@@ -128,6 +140,7 @@ def saved_item_detail(request, category, item_id):
 
 @api_view(["PATCH"])
 @csrf_protect
+@permission_classes([IsStaff])
 def item_update(request, item_id):
     """Update my rating/review, and/or merge keys into attrs (attrs_merge)."""
     try:
@@ -260,6 +273,7 @@ def discover(request):
 
 @api_view(["POST"])
 @csrf_protect
+@permission_classes([IsStaff])
 def quick_add(request, category):
     """Batch add-by-name: search, best-match, fetch details, save — per line."""
     if not _cfg_or_404(category):
@@ -301,6 +315,7 @@ def quick_add(request, category):
 
 @api_view(["POST"])
 @csrf_protect
+@permission_classes([IsStaff])
 def manual_add(request, category):
     """Create a title by hand for anything the public APIs don't know."""
     cfg = _cfg_or_404(category)
@@ -363,6 +378,8 @@ def posts(request):
             qs = qs.filter(kind__in=kind.split(","))
         return Response({"posts": PostListSerializer(qs, many=True).data})
 
+    if not (request.user.is_authenticated and request.user.is_staff):
+        return Response({"detail": "Admin access required."}, status=status.HTTP_403_FORBIDDEN)
     ser = PostDetailSerializer(data=request.data)
     ser.is_valid(raise_exception=True)
     post = Post(**ser.validated_data)
@@ -376,6 +393,53 @@ def posts(request):
         {"post": PostDetailSerializer(post).data, "message": "Entry created."},
         status=status.HTTP_201_CREATED,
     )
+
+
+@api_view(["GET", "POST"])
+@csrf_protect
+def comments(request):
+    if request.method == "GET":
+        item_id = request.GET.get("item")
+        post_id = request.GET.get("post")
+        if bool(item_id) == bool(post_id):
+            return Response(
+                {"detail": "Pass exactly one of ?item= or ?post=."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        qs = Comment.objects.select_related("user")
+        qs = qs.filter(item_id=item_id) if item_id else qs.filter(post_id=post_id)
+        return Response({"comments": CommentSerializer(qs, many=True).data})
+
+    if not request.user.is_authenticated:
+        return Response({"detail": "Log in to comment."}, status=status.HTTP_403_FORBIDDEN)
+    if not CommentThrottle().allow_request(request, None):
+        return Response(
+            {"detail": "Too many comments — slow down a little."},
+            status=status.HTTP_429_TOO_MANY_REQUESTS,
+        )
+    ser = CommentSerializer(data=request.data)
+    ser.is_valid(raise_exception=True)
+    comment = ser.save(user=request.user)
+    return Response(
+        {"comment": CommentSerializer(comment).data}, status=status.HTTP_201_CREATED
+    )
+
+
+@api_view(["DELETE"])
+@csrf_protect
+def comment_detail(request, comment_id):
+    try:
+        comment = Comment.objects.get(id=comment_id)
+    except Comment.DoesNotExist:
+        return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+    u = request.user
+    if not (u.is_authenticated and (u.is_staff or comment.user_id == u.id)):
+        return Response(
+            {"detail": "You can only delete your own comments."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    comment.delete()
+    return Response({"ok": True})
 
 
 @api_view(["GET"])

@@ -5,6 +5,7 @@ import {
   Filler, Legend, LinearScale, LineElement, PointElement, Tooltip,
 } from 'chart.js'
 import { Bar, Doughnut, Line } from 'react-chartjs-2'
+import { useAuth } from '../api/auth'
 import { useGamesAnalytics } from '../api/hooks'
 import { AddTitleModal } from '../components/shared/AddTitleModal'
 import { Loading, Notice } from '../components/shared/Notice'
@@ -48,6 +49,7 @@ const STATUS_COLORS: Record<string, string> = {
 }
 
 export function AnalyticsDashboard() {
+  const isStaff = useAuth().user?.is_staff ?? false
   const { data, loading, error, refresh } = useGamesAnalytics()
   const [openId, setOpenId] = useState<number | null>(null)
   const [query, setQuery] = useState('')
@@ -55,6 +57,11 @@ export function AnalyticsDashboard() {
   const [toast, setToast] = useState<string | null>(null)
 
   const games = useMemo(() => data?.games ?? [], [data])
+
+  const topGames = useMemo(() => {
+    const scored = games.filter((g) => (g.metacritic ?? g.steam ?? null) != null)
+    return [...scored].sort(byScore).slice(0, 20)
+  }, [games])
 
   const stats = useMemo(() => {
     const rated = games.filter((g) => g.metacritic != null)
@@ -124,7 +131,7 @@ export function AnalyticsDashboard() {
           <SubTabs tabs={NAV.find((g) => g.label === 'Games')?.subtabs ?? []} />
         </div>
         <div className={styles.headTools}>
-          <button className="btn-accent" onClick={() => setAdding(true)}>＋ Add title</button>
+          {isStaff && <button className="btn-accent" onClick={() => setAdding(true)}>＋ Add title</button>}
           <div className={styles.search}>
             <span className={styles.lens}>🔍</span>
             <input
@@ -148,6 +155,40 @@ export function AnalyticsDashboard() {
           </div>
         </div>
       </div>
+
+      {topGames.length > 0 && (
+        <div style={{ marginBottom: '4rem' }}>
+          <h2 className="section-title">🏆 Top 20 of All Time</h2>
+          <div className={styles.topGamesGrid}>
+            {topGames.map((g, i) => (
+              <motion.button
+                key={g.id}
+                className={styles.topGameCard}
+                onClick={() => setOpenId(g.id)}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: i * 0.03 }}
+                whileHover={{ y: -4 }}
+              >
+                <div className={styles.topGameRank}>#{i + 1}</div>
+                {g.cover && <img src={g.cover} alt={g.title} className={styles.topGameImg} />}
+                <div className={styles.topGameInfo}>
+                  <div className={styles.topGameTitle}>{g.title}</div>
+                  <div className={styles.topGameMeta}>
+                    {g.year && <span>{g.year}</span>}
+                    {g.platform && <span>{g.platform}</span>}
+                  </div>
+                  <div className={styles.topGameScore}>
+                    <span className={scoreClass(score(g))}>
+                      {score(g)}{g.metacritic == null ? '%' : ''}
+                    </span>
+                  </div>
+                </div>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className={styles.statGrid}>
         {tiles.map((t, i) => (

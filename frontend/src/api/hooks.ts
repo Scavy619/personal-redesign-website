@@ -1,5 +1,5 @@
 import { createContext, useContext, useCallback, useEffect, useState } from 'react'
-import { apiGet, apiPatch, apiPost } from './client'
+import { apiDelete, apiGet, apiPatch, apiPost } from './client'
 import type {
   Card, CategoriesResponse, CategoryConfig, GameAnalytics,
   ItemDetail, PostDetail, PostSummary, SavedItem,
@@ -125,6 +125,33 @@ export function usePosts(kind: string) {
 
 export function usePost(slug: string) {
   return useFetch<{ post: PostDetail }>(`/api/posts/${slug}/`)
+}
+
+export interface CommentData {
+  id: number
+  author: string
+  author_is_staff: boolean
+  body: string
+  parent: number | null
+  created_at: string
+}
+
+export function useComments(target: { item?: number; post?: number }) {
+  const qs = target.item != null ? `item=${target.item}` : `post=${target.post}`
+  return useFetch<{ comments: CommentData[] }>(`/api/comments/?${qs}`)
+}
+
+export function createComment(data: {
+  item?: number
+  post?: number
+  parent?: number
+  body: string
+}) {
+  return apiPost<{ comment: CommentData }>('/api/comments/', data)
+}
+
+export function deleteComment(id: number) {
+  return apiDelete<{ ok: boolean }>(`/api/comments/${id}/`)
 }
 
 export function createPost(data: {

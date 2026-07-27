@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
+import { useAuth } from '../../api/auth'
 import { saveItem } from '../../api/hooks'
 
 interface Props {
@@ -11,8 +12,11 @@ interface Props {
 }
 
 export function SaveButton({ category, extId, initialSaved, label, onSaved }: Props) {
+  const { user } = useAuth()
   const [saved, setSaved] = useState(initialSaved)
   const [busy, setBusy] = useState(false)
+
+  if (!user?.is_staff) return null
 
   async function handleClick() {
     if (saved || busy) return

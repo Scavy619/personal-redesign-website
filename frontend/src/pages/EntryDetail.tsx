@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { usePost } from '../api/hooks'
+import { CommentSection } from '../components/shared/CommentSection'
 import { Loading, Notice } from '../components/shared/Notice'
 import { EntryVideo } from './EntriesPage'
 import { ENTRY_KINDS } from '../nav'
@@ -59,6 +60,8 @@ export function EntryDetail() {
           ))}
         </div>
       )}
+
+      <CommentSection post={post.id} />
     </article>
   )
 }

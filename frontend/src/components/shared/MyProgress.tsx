@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
+import { useAuth } from '../../api/auth'
 import { updateItem } from '../../api/hooks'
 import type { SavedItem } from '../../types'
 import styles from './MyProgress.module.css'
@@ -13,8 +14,9 @@ const STATUSES: Record<string, string[]> = {
   books: ['Backlog', 'Reading', 'Finished'],
 }
 
-/** Steam-style personal tracking: status, hours/progress, wishlist. */
+/** Steam-style personal tracking: status, hours/progress, wishlist. Admin-only. */
 export function MyProgress({ item }: { item: SavedItem }) {
+  const { user } = useAuth()
   const [status, setStatus] = useState(String(item.attrs['My status'] ?? ''))
   const [hours, setHours] = useState(String(item.attrs['Hours'] ?? ''))
   const [progress, setProgress] = useState(Number(item.attrs['Progress'] ?? 0))
@@ -22,6 +24,8 @@ export function MyProgress({ item }: { item: SavedItem }) {
   const [busy, setBusy] = useState(false)
   const statuses = STATUSES[item.category] ?? STATUSES.games
   const isGame = item.category === 'games'
+
+  if (!user?.is_staff) return null
 
   async function patch(merge: Record<string, unknown>) {
     setBusy(true)

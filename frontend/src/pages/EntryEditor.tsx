@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useAuth } from '../api/auth'
 import { createPost } from '../api/hooks'
+import { Notice } from '../components/shared/Notice'
 import { ENTRY_KINDS } from '../nav'
 import styles from './Mystic.module.css'
 
 export function EntryEditor() {
   const navigate = useNavigate()
+  const { user, ready } = useAuth()
   const [params] = useSearchParams()
   const kind = params.get('kind') ?? 'journal'
   const cfg = ENTRY_KINDS[kind] ?? ENTRY_KINDS.journal
@@ -35,6 +38,8 @@ export function EntryEditor() {
       setBusy(false)
     }
   }
+
+  if (ready && !user?.is_staff) return <Notice>Only the admin can write entries.</Notice>
 
   return (
     <div className={styles.editorWrap}>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useAuth } from '../api/auth'
 import { useFetch, saveItem } from '../api/hooks'
 import { Loading, Notice } from '../components/shared/Notice'
 import { SubTabs } from '../components/shared/SubTabs'
@@ -17,11 +18,16 @@ interface DiscoverRow {
 }
 
 export function Discover() {
+  const { user } = useAuth()
   const { data, loading, error, refresh } = useFetch<{ rows: DiscoverRow[] }>('/api/discover/')
   const [toast, setToast] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
 
   async function add(category: string, card: Card) {
+    if (!user?.is_staff) {
+      setToast('Only Scavy can add titles to the castle.')
+      return
+    }
     const key = `${category}-${card.id}`
     if (busy) return
     setBusy(key)

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useAuth } from '../api/auth'
 import { useFetch, useCategoryConfig } from '../api/hooks'
 import { CardGrid } from '../components/shared/CardGrid'
 import { ItemCard } from '../components/shared/ItemCard'
@@ -50,6 +51,7 @@ function groupByPlatform(items: SavedItem[]): { platform: string; items: SavedIt
 }
 
 export function CategoryPage({ category, subtabs, wallTitle, moods }: Props) {
+  const isStaff = useAuth().user?.is_staff ?? false
   const cfg = useCategoryConfig(category)
   const { data, loading, error, refresh } = useFetch<{ items: SavedItem[] }>(
     `/api/${category}/collection/?all=1`,
@@ -85,13 +87,23 @@ export function CategoryPage({ category, subtabs, wallTitle, moods }: Props) {
   return (
     <div className={category === 'books' ? 'booksCozy' : undefined}>
       <div className={styles.head}>
-        <div>
-          <h1 className={styles.title}>
-            <span className={styles.icon}>{cfg.icon}</span> {cfg.label}
-          </h1>
-          <p className={styles.tagline}>{cfg.tagline}</p>
-        </div>
-        <button className="btn-accent" onClick={() => setAdding(true)}>＋ Add title</button>
+        {category === 'games' ? (
+          <>
+            <h1 className={styles.title}>
+              <span className={styles.icon}>{cfg.icon}</span>
+              Personal Museum
+            </h1>
+            <p className={styles.tagline}>{cfg.tagline}</p>
+          </>
+        ) : (
+          <>
+            <h1 className={styles.title}>
+              <span className={styles.icon}>{cfg.icon}</span> {cfg.label}
+            </h1>
+            <p className={styles.tagline}>{cfg.tagline}</p>
+          </>
+        )}
+        {isStaff && <button className="btn-accent" onClick={() => setAdding(true)}>＋ Add title</button>}
       </div>
 
       {subtabs && <SubTabs tabs={subtabs} />}
@@ -103,7 +115,24 @@ export function CategoryPage({ category, subtabs, wallTitle, moods }: Props) {
         <Notice>Nothing here yet — hit “＋ Add title” to start this shelf.</Notice>
       )}
 
-      {topRated.length > 0 && (
+      {category === 'games' && topRated.length > 0 && (
+        <div className={styles.featuredSection}>
+          <div className={styles.featuredTitle}>Curatorial Picks</div>
+          <div className={styles.featuredGrid}>
+            {topRated.slice(0, 8).map((it) => (
+              <a key={it.id} href={savedItemLink(category, it)} className={styles.featuredCard}>
+                {it.cover_url && <img src={it.cover_url} alt={it.title} />}
+                <div className={styles.featuredCardOverlay}>
+                  <div className={styles.featuredCardTitle}>{it.title}</div>
+                  {it.rating && <div className={styles.featuredCardRating}>★ {it.rating}/10</div>}
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {category !== 'games' && topRated.length > 0 && (
         <Shelf
           title="⭐ Top rated"
           icon={cfg.icon}
