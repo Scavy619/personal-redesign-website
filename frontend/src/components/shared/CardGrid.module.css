@@ -7,3 +7,17 @@
 @media (max-width: 480px) {
   .grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
 }
+
+/* Wide variant — landscape key-art tiles (games) need more horizontal room */
+.gridWide {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.3rem;
+}
+
+@media (max-width: 640px) {
+  .gridWide { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  .gridWide { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.8rem; }
+}

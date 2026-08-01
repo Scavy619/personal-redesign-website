@@ -13,9 +13,12 @@ interface Props {
   subtitle?: string | null
   icon?: string
   index?: number
+  /** "portrait" (2:3 posters — movies/books/manga) or "landscape" (16:9 key art — games). */
+  variant?: 'portrait' | 'landscape'
 }
 
-export function ItemCard({ to, title, cover, subtitle, icon, index = 0 }: Props) {
+export function ItemCard({ to, title, cover, subtitle, icon, index = 0, variant = 'portrait' }: Props) {
+  const landscape = variant === 'landscape'
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -24,8 +27,8 @@ export function ItemCard({ to, title, cover, subtitle, icon, index = 0 }: Props)
     >
       <Tilt
         tiltEnable={!reduced}
-        tiltMaxAngleX={7}
-        tiltMaxAngleY={7}
+        tiltMaxAngleX={landscape ? 4 : 7}
+        tiltMaxAngleY={landscape ? 4 : 7}
         perspective={900}
         scale={reduced ? 1 : 1.03}
         transitionSpeed={1200}
@@ -36,19 +39,27 @@ export function ItemCard({ to, title, cover, subtitle, icon, index = 0 }: Props)
         glareBorderRadius="14px"
         className={styles.tiltWrap}
       >
-        <Link to={to} className={`glass ${styles.card}`}>
-          <div className={styles.coverWrap}>
+        <Link to={to} className={`glass ${styles.card} ${landscape ? styles.cardLandscape : ''}`}>
+          <div className={`${styles.coverWrap} ${landscape ? styles.coverWrapLandscape : ''}`}>
             {cover ? (
               <img src={cover} alt={title} loading="lazy" className={styles.cover} />
             ) : (
               <div className={styles.placeholder}>{icon ?? '🎞️'}</div>
             )}
-            <div className={styles.glow} />
+            <div className={`${styles.glow} ${landscape ? styles.glowLandscape : ''}`} />
+            {landscape && (
+              <div className={styles.overlayMeta}>
+                <span className={styles.overlayTitle}>{title}</span>
+                {subtitle && <span className={styles.overlaySubtitle}>{subtitle}</span>}
+              </div>
+            )}
           </div>
-          <div className={styles.meta}>
-            <span className={styles.title}>{title}</span>
-            {subtitle && <span className={styles.subtitle}>{subtitle}</span>}
-          </div>
+          {!landscape && (
+            <div className={styles.meta}>
+              <span className={styles.title}>{title}</span>
+              {subtitle && <span className={styles.subtitle}>{subtitle}</span>}
+            </div>
+          )}
         </Link>
       </Tilt>
     </motion.div>

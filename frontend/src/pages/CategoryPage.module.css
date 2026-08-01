@@ -123,83 +123,147 @@
   font-weight: 500;
 }
 
-/* Featured games section */
+/* Featured games section — asymmetric gallery wall with a hero exhibit */
 .featuredSection {
-  margin: 2.4rem 0;
+  position: relative;
+  margin: 2.6rem 0;
+  padding: 2rem 1.8rem;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse 60% 90% at 15% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+    color-mix(in srgb, var(--bg-soft) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  overflow: hidden;
 }
 
 .featuredTitle {
-  font-size: 1rem;
+  font-size: 0.9rem;
   color: var(--accent);
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
-  margin-bottom: 1rem;
+  letter-spacing: 0.14em;
+  margin-bottom: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.featuredTitle::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, color-mix(in srgb, var(--accent) 35%, transparent), transparent);
 }
 
 .featuredGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 1.2rem;
-  margin-bottom: 2.4rem;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-auto-rows: 150px;
+  grid-auto-flow: dense;
+  gap: 1.15rem;
 }
 
 .featuredCard {
   position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
-  border-radius: 12px;
-  aspect-ratio: 2/3;
+  border-radius: 14px;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.23, 1, 0.320, 1);
-  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  transition: all 0.32s cubic-bezier(0.23, 1, 0.32, 1);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  grid-column: span 1;
+  grid-row: span 1;
+}
+
+.featuredCardHero {
+  grid-column: span 2;
+  grid-row: span 2;
+  border-radius: 18px;
 }
 
 .featuredCard:hover {
   border-color: var(--accent);
-  transform: translateY(-8px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4),
-              inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transform: translateY(-6px);
+  box-shadow:
+    0 22px 44px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 30px color-mix(in srgb, var(--accent) 20%, transparent);
+  z-index: 2;
 }
 
 .featuredCard img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s cubic-bezier(0.23, 1, 0.320, 1);
+  transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .featuredCard:hover img {
-  transform: scale(1.08);
+  transform: scale(1.07);
 }
 
 .featuredCardOverlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.8) 100%);
+  background: linear-gradient(180deg, transparent 42%, rgba(0, 0, 0, 0.55) 72%, rgba(0, 0, 0, 0.88) 100%);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 1rem;
-  opacity: 0;
-  transition: opacity 0.3s;
+  padding: 0.85rem 1rem;
+  transition: background 0.3s;
 }
 
 .featuredCard:hover .featuredCardOverlay {
-  opacity: 1;
+  background: linear-gradient(180deg, transparent 25%, rgba(0, 0, 0, 0.62) 68%, rgba(0, 0, 0, 0.9) 100%);
+}
+
+.featuredCardBadge {
+  align-self: flex-start;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #0a0a12;
+  background: var(--accent);
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  margin-bottom: 0.55rem;
 }
 
 .featuredCardTitle {
   color: #fff;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   line-height: 1.3;
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.25rem;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.featuredCardHero .featuredCardTitle {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 .featuredCardRating {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--accent);
   font-weight: 800;
+}
+
+.featuredCardHero .featuredCardRating {
+  font-size: 0.95rem;
+}
+
+@media (max-width: 560px) {
+  .featuredSection { padding: 1.4rem 1rem; border-radius: 16px; }
+  .featuredGrid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); grid-auto-rows: 120px; gap: 0.8rem; }
+  .featuredCardHero { grid-column: span 2; grid-row: span 2; }
+  .featuredCardHero .featuredCardTitle { font-size: 1.05rem; }
 }
 
 /* Platform sections */

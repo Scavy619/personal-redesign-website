@@ -157,7 +157,7 @@ export function AnalyticsDashboard() {
       </div>
 
       {topGames.length > 0 && (
-        <div style={{ marginBottom: '4rem' }}>
+        <div className={styles.topGamesSection}>
           <h2 className="section-title">🏆 Top 20 of All Time</h2>
           <div className={styles.topGamesGrid}>
             {topGames.map((g, i) => (
@@ -167,21 +167,26 @@ export function AnalyticsDashboard() {
                 onClick={() => setOpenId(g.id)}
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: i * 0.03 }}
-                whileHover={{ y: -4 }}
+                transition={{ duration: 0.4, delay: Math.min(i * 0.03, 0.5) }}
+                whileHover={{ y: -6 }}
               >
+                {g.cover ? (
+                  <img src={g.cover} alt={g.title} loading="lazy" className={styles.topGameImg} />
+                ) : (
+                  <div className={styles.topGamePlaceholder}>🎮</div>
+                )}
+                <div className={styles.topGameScrim} />
                 <div className={styles.topGameRank}>#{i + 1}</div>
-                {g.cover && <img src={g.cover} alt={g.title} className={styles.topGameImg} />}
+                <div className={styles.topGameScore}>
+                  <span className={scoreClass(score(g))}>
+                    {score(g)}{g.metacritic == null ? '%' : ''}
+                  </span>
+                </div>
                 <div className={styles.topGameInfo}>
                   <div className={styles.topGameTitle}>{g.title}</div>
                   <div className={styles.topGameMeta}>
                     {g.year && <span>{g.year}</span>}
                     {g.platform && <span>{g.platform}</span>}
-                  </div>
-                  <div className={styles.topGameScore}>
-                    <span className={scoreClass(score(g))}>
-                      {score(g)}{g.metacritic == null ? '%' : ''}
-                    </span>
                   </div>
                 </div>
               </motion.button>

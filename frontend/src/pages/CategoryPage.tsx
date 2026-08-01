@@ -119,10 +119,15 @@ export function CategoryPage({ category, subtabs, wallTitle, moods }: Props) {
         <div className={styles.featuredSection}>
           <div className={styles.featuredTitle}>Curatorial Picks</div>
           <div className={styles.featuredGrid}>
-            {topRated.slice(0, 8).map((it) => (
-              <a key={it.id} href={savedItemLink(category, it)} className={styles.featuredCard}>
-                {it.cover_url && <img src={it.cover_url} alt={it.title} />}
+            {topRated.slice(0, 8).map((it, i) => (
+              <a
+                key={it.id}
+                href={savedItemLink(category, it)}
+                className={`${styles.featuredCard} ${i === 0 ? styles.featuredCardHero : ''}`}
+              >
+                {it.cover_url && <img src={it.cover_url} alt={it.title} loading="lazy" />}
                 <div className={styles.featuredCardOverlay}>
+                  {i === 0 && <div className={styles.featuredCardBadge}>Top Exhibit</div>}
                   <div className={styles.featuredCardTitle}>{it.title}</div>
                   {it.rating && <div className={styles.featuredCardRating}>★ {it.rating}/10</div>}
                 </div>
@@ -191,7 +196,7 @@ export function CategoryPage({ category, subtabs, wallTitle, moods }: Props) {
                 <h3 className={styles.platformTitle}>
                   {group.platform} <span className={styles.platformCount}>{group.items.length}</span>
                 </h3>
-                <CardGrid>
+                <CardGrid wide>
                   {group.items.map((item, i) => (
                     <ItemCard
                       key={item.id}
@@ -201,6 +206,7 @@ export function CategoryPage({ category, subtabs, wallTitle, moods }: Props) {
                       subtitle={item.rating != null ? `★ ${item.rating}/10` : null}
                       icon={cfg.icon}
                       index={Math.min(i, 24)}
+                      variant="landscape"
                     />
                   ))}
                 </CardGrid>
