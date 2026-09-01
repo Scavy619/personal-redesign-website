@@ -22,6 +22,8 @@ const EntriesPage = lazy(() => import('./pages/EntriesPage').then((m) => ({ defa
 const EntryDetail = lazy(() => import('./pages/EntryDetail').then((m) => ({ default: m.EntryDetail })))
 const EntryEditor = lazy(() => import('./pages/EntryEditor').then((m) => ({ default: m.EntryEditor })))
 
+const GamingHome = lazy(() => import('./pages/GamingHome').then(m => ({ default: m.GamingHome })))
+
 const gamesTabs = NAV.find((g) => g.label === 'Games')!.subtabs!
 const moviesTabs = NAV.find((g) => g.label === 'Movies / TV')!.subtabs!
 const animeTabs = NAV.find((g) => g.label === 'Anime / Manga')!.subtabs!
@@ -41,7 +43,7 @@ const router = createBrowserRouter([
       { path: '/discover', element: S(<Discover />) },
 
       // Games — analytics + collection wall; saved-item route before :extId.
-      { path: '/games', element: <Navigate to="/games/analytics" replace /> },
+      { path: '/games', element: S(<GamingHome />) },
       { path: '/games/analytics', element: S(<AnalyticsDashboard />) },
       { path: '/games/titles', element: S(<CategoryPage category="games" subtabs={gamesTabs} wallTitle="All games" moods />) },
       { path: '/games/item/:itemId', element: S(<SavedDetailPage category="games" basePath="/games/titles" />) },

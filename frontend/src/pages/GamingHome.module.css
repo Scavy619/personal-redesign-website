@@ -1,0 +1,132 @@
+/* ── Now playing hero ───────────────────────────────────────── */
+.hero {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 1.2rem 0 2.6rem;
+  min-height: 30rem;
+  display: flex;
+  align-items: flex-end;
+  isolation: isolate;
+}
+.heroBg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center 22%;
+  z-index: -2;
+  transform: scale(1.04);
+}
+.heroScrim {
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(to top, rgba(6,6,12,0.97) 8%, rgba(6,6,12,0.72) 42%, rgba(6,6,12,0.28) 100%),
+    linear-gradient(to right, rgba(6,6,12,0.88), transparent 62%);
+}
+.heroBody { padding: 2.4rem 2.2rem; max-width: 62ch; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  color: #c4b5fd;
+  border: 1px solid rgba(196,181,253,0.4);
+  background: rgba(139,92,246,0.16);
+  border-radius: 999px; padding: 0.3rem 0.8rem;
+}
+.badge::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: #a78bfa; box-shadow: 0 0 0 0 rgba(167,139,250,0.7);
+  animation: pulse 2.2s ease-out infinite;
+}
+@keyframes pulse {
+  70% { box-shadow: 0 0 0 9px rgba(167,139,250,0); }
+  100% { box-shadow: 0 0 0 0 rgba(167,139,250,0); }
+}
+
+.heroTitle {
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  line-height: 1.02; letter-spacing: -0.03em;
+  margin: 0.7rem 0 0.3rem; font-weight: 800;
+}
+.heroTagline { color: #cbd5e1; font-size: 1.06rem; margin: 0 0 0.9rem; }
+
+.score { display: flex; align-items: baseline; gap: 0.15rem; margin-bottom: 1rem; }
+.score b {
+  font-size: 2.5rem; font-weight: 800; letter-spacing: -0.03em;
+  background: linear-gradient(120deg, #a78bfa, #f0abfc);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.score span { color: #94a3b8; font-weight: 700; }
+
+.heroBlurb { color: #d8dde8; line-height: 1.62; margin: 0 0 1.1rem; }
+
+.points { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: 0.4rem; }
+.points li { position: relative; padding-left: 1.4rem; color: #b8c0cf; font-size: 0.93rem; }
+.points li::before {
+  content: "▸"; position: absolute; left: 0; color: #a78bfa; font-weight: 800;
+}
+
+.heroActions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.primary, .ghost {
+  border-radius: 11px; padding: 0.72rem 1.4rem;
+  font-weight: 700; font-size: 0.94rem; transition: transform 0.15s, box-shadow 0.2s;
+}
+.primary {
+  background: linear-gradient(120deg, #8b5cf6, #d946ef); color: #fff;
+  box-shadow: 0 10px 28px -12px rgba(139,92,246,0.9);
+}
+.primary:hover { transform: translateY(-2px); }
+.ghost { border: 1px solid rgba(255,255,255,0.22); color: #e8e8f0; background: rgba(255,255,255,0.05); }
+.ghost:hover { border-color: rgba(255,255,255,0.45); transform: translateY(-2px); }
+
+/* ── Section heading ── */
+.h2 {
+  font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.16em;
+  color: #94a3b8; font-weight: 800; margin: 2.4rem 0 1.1rem;
+}
+
+/* ── On deck ── */
+.deck { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.card {
+  display: flex; flex-direction: column;
+  border: 1px solid rgba(255,255,255,0.09); border-radius: 16px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.22s ease;
+}
+.card:hover {
+  transform: translateY(-5px); border-color: rgba(167,139,250,0.55);
+  box-shadow: 0 18px 40px -22px rgba(139,92,246,0.85);
+}
+.cardArt { width: 100%; aspect-ratio: 92/43; object-fit: cover; display: block; }
+.cardBody { padding: 1.2rem 1.3rem 1.4rem; }
+.cardKicker {
+  font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  color: #a78bfa;
+}
+.cardTitle { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; margin: 0.35rem 0 0.5rem; }
+.cardBlurb { color: #aab2c2; font-size: 0.92rem; line-height: 1.55; margin: 0 0 0.8rem; }
+.cardPoints { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.cardPoints li { position: relative; padding-left: 1.2rem; color: #8f98a8; font-size: 0.85rem; }
+.cardPoints li::before { content: "·"; position: absolute; left: 0.35rem; color: #a78bfa; font-weight: 800; }
+
+/* ── Jump into library ── */
+.jump { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.jumpCard {
+  display: flex; flex-direction: column; gap: 0.25rem;
+  padding: 1.4rem 1.5rem; border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.09);
+  background: rgba(255,255,255,0.032);
+  border-left: 3px solid #8b5cf6;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+.jumpCard:hover { transform: translateY(-3px); background: rgba(139,92,246,0.1); }
+.jumpIcon { font-size: 1.6rem; }
+.jumpCard b { font-size: 1.1rem; font-weight: 800; }
+.jumpCard span:last-child { color: #94a3b8; font-size: 0.88rem; line-height: 1.5; }
+
+@media (max-width: 720px) {
+  .hero { min-height: 24rem; }
+  .heroBody { padding: 1.5rem 1.3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge::before { animation: none; }
+  .card, .primary, .ghost, .jumpCard { transition: none; }
+}

@@ -9,6 +9,7 @@ export function SubTabs({ tabs }: { tabs: SubTab[] }) {
         <NavLink
           key={t.path}
           to={t.path}
+          end={t.exact}
           className={({ isActive }) => (isActive ? `${styles.pill} ${styles.active}` : styles.pill)}
         >
           {t.label}

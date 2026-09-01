@@ -4,6 +4,8 @@
 export interface SubTab {
   label: string
   path: string
+  /** Highlight only on an exact path match (for parent paths with children). */
+  exact?: boolean
 }
 
 export interface NavGroup {
@@ -30,13 +32,14 @@ export const NAV: NavGroup[] = [
     tagline: 'Who I am, my stats, achievements and discoveries',
   },
   {
-    label: 'Games', icon: '🎮', path: '/games/analytics', accent: '#8b5cf6',
+    label: 'Games', icon: '🎮', path: '/games', accent: '#8b5cf6',
     match: ['/games'],
     subtabs: [
+      { label: '🎮 Home', path: '/games', exact: true },
       { label: '📊 Analytics', path: '/games/analytics' },
       { label: '🕹️ Titles', path: '/games/titles' },
     ],
-    tagline: 'My library of 750+ games, with analytics',
+    tagline: 'What I am playing now, plus the full library and analytics',
   },
   {
     label: 'Movies / TV', icon: '🎬', path: '/movies', accent: '#f43f5e',
