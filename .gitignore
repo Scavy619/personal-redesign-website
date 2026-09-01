@@ -20,3 +20,4 @@ core/static/core/dist/
 .vscode/
 .idea/
 .DS_Store
+.claude/
