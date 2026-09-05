@@ -75,11 +75,14 @@ const router = createBrowserRouter([
       { path: '/sports/teams/:extId', element: S(<DetailPage category="sports" basePath="/sports/teams" />) },
 
       // Books — notes (entries) + library collection
-      { path: '/books', element: <Navigate to="/books/notes" replace /> },
+      { path: '/books', element: S(<CategoryPage category="books" subtabs={booksTabs} wallTitle="My books" />) },
       { path: '/books/notes', element: S(<EntriesPage kind="book" title="Book notes" tagline="What I read, with notes and videos" icon="📚" subtabsOf="Books" />) },
-      { path: '/books/library', element: S(<CategoryPage category="books" subtabs={booksTabs} wallTitle="My books" />) },
-      { path: '/books/library/item/:itemId', element: S(<SavedDetailPage category="books" basePath="/books/library" />) },
-      { path: '/books/library/:extId', element: S(<DetailPage category="books" basePath="/books/library" />) },
+      { path: '/books/item/:itemId', element: S(<SavedDetailPage category="books" basePath="/books" />) },
+      // Legacy /books/library/* links kept working.
+      { path: '/books/library', element: <Navigate to="/books" replace /> },
+      { path: '/books/library/item/:itemId', element: S(<SavedDetailPage category="books" basePath="/books" />) },
+      { path: '/books/library/:extId', element: S(<DetailPage category="books" basePath="/books" />) },
+      { path: '/books/:extId', element: S(<DetailPage category="books" basePath="/books" />) },
 
       // Mystic & Blogs
       { path: '/mystic', element: S(<EntriesPage kind="journal" title="Mystic" tagline="Random entries and link drops" icon="🔮" />) },

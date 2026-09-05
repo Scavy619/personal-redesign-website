@@ -71,13 +71,13 @@ export const NAV: NavGroup[] = [
     tagline: 'Match notes, analysis and videos',
   },
   {
-    label: 'Books', icon: '📚', path: '/books/notes', accent: '#f59e0b',
+    label: 'Books', icon: '📚', path: '/books', accent: '#f59e0b',
     match: ['/books'],
     subtabs: [
+      { label: '🏛️ Library', path: '/books', exact: true },
       { label: '📝 Notes', path: '/books/notes' },
-      { label: '🏛️ Library', path: '/books/library' },
     ],
-    tagline: 'Books I read, with notes and videos',
+    tagline: 'My library, plus notes on what I read',
   },
   {
     label: 'Mystic', icon: '🔮', path: '/mystic', accent: '#eab308',
@@ -107,7 +107,7 @@ export const SECTIONS: Record<string, { base: string; label: string; accent: str
   tv: { base: '/tv', label: 'TV Shows', accent: '#a855f7', icon: '📺' },
   'tv-anime': { base: '/anime', label: 'Anime', accent: '#06b6d4', icon: '⛩️' },
   manga: { base: '/manga', label: 'Manga', accent: '#ec4899', icon: '📖' },
-  books: { base: '/books/library', label: 'Books', accent: '#f59e0b', icon: '📚' },
+  books: { base: '/books', label: 'Books', accent: '#f59e0b', icon: '📚' },
   sports: { base: '/sports/teams', label: 'Teams', accent: '#22c55e', icon: '🏟️' },
 }
 
