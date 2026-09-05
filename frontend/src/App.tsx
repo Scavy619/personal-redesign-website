@@ -23,11 +23,12 @@ const EntryDetail = lazy(() => import('./pages/EntryDetail').then((m) => ({ defa
 const EntryEditor = lazy(() => import('./pages/EntryEditor').then((m) => ({ default: m.EntryEditor })))
 
 const GamingHome = lazy(() => import('./pages/GamingHome').then(m => ({ default: m.GamingHome })))
+const BooksLibrary = lazy(() => import('./pages/BooksLibrary').then((m) => ({ default: m.BooksLibrary })))
+const BooksHome = lazy(() => import('./pages/BooksHome').then((m) => ({ default: m.BooksHome })))
 
 const gamesTabs = NAV.find((g) => g.label === 'Games')!.subtabs!
 const moviesTabs = NAV.find((g) => g.label === 'Movies / TV')!.subtabs!
 const animeTabs = NAV.find((g) => g.label === 'Anime / Manga')!.subtabs!
-const booksTabs = NAV.find((g) => g.label === 'Books')!.subtabs!
 const sportsTabs = NAV.find((g) => g.label === 'Sports')!.subtabs!
 
 const S = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>
@@ -75,14 +76,14 @@ const router = createBrowserRouter([
       { path: '/sports/teams/:extId', element: S(<DetailPage category="sports" basePath="/sports/teams" />) },
 
       // Books — notes (entries) + library collection
-      { path: '/books', element: S(<CategoryPage category="books" subtabs={booksTabs} wallTitle="My books" />) },
+      { path: '/books', element: S(<BooksHome />) },
+      { path: '/books/library', element: S(<BooksLibrary />) },
       { path: '/books/notes', element: S(<EntriesPage kind="book" title="Book notes" tagline="What I read, with notes and videos" icon="📚" subtabsOf="Books" />) },
-      { path: '/books/item/:itemId', element: S(<SavedDetailPage category="books" basePath="/books" />) },
-      // Legacy /books/library/* links kept working.
-      { path: '/books/library', element: <Navigate to="/books" replace /> },
-      { path: '/books/library/item/:itemId', element: S(<SavedDetailPage category="books" basePath="/books" />) },
-      { path: '/books/library/:extId', element: S(<DetailPage category="books" basePath="/books" />) },
-      { path: '/books/:extId', element: S(<DetailPage category="books" basePath="/books" />) },
+      { path: '/books/library/item/:itemId', element: S(<SavedDetailPage category="books" basePath="/books/library" />) },
+      { path: '/books/library/:extId', element: S(<DetailPage category="books" basePath="/books/library" />) },
+      // Short forms kept working for links built before the split.
+      { path: '/books/item/:itemId', element: S(<SavedDetailPage category="books" basePath="/books/library" />) },
+      { path: '/books/:extId', element: S(<DetailPage category="books" basePath="/books/library" />) },
 
       // Mystic & Blogs
       { path: '/mystic', element: S(<EntriesPage kind="journal" title="Mystic" tagline="Random entries and link drops" icon="🔮" />) },

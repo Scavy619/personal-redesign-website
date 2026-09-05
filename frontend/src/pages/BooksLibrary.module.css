@@ -1,0 +1,110 @@
+/* ── header ─────────────────────────────────────────────────── */
+.head { margin: 1.4rem 0 1.8rem; }
+.h1 {
+  font-size: clamp(2.1rem, 5vw, 3rem); font-weight: 800;
+  letter-spacing: -0.03em; margin: 0 0 0.35rem;
+}
+.lede { color: #94a3b8; margin: 0 0 1.2rem; font-size: 0.98rem; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; }
+.search {
+  flex: 1 1 16rem; min-width: 12rem;
+  background: rgba(255,255,255,0.045); color: #e8e8f0;
+  border: 1px solid rgba(255,255,255,0.12); border-radius: 11px;
+  padding: 0.62rem 0.95rem; font-size: 0.94rem; font-family: inherit;
+}
+.search::placeholder { color: #7c8697; }
+.search:focus { outline: none; border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.16); }
+
+.sorts { display: flex; gap: 0.35rem; }
+.sortBtn {
+  background: rgba(255,255,255,0.045); color: #b6bdca;
+  border: 1px solid rgba(255,255,255,0.12); border-radius: 999px;
+  padding: 0.5rem 0.95rem; font-size: 0.85rem; font-weight: 700;
+  cursor: pointer; font-family: inherit; transition: background 0.15s, color 0.15s;
+}
+.sortBtn:hover { color: #fff; }
+.sortOn { background: #f59e0b; border-color: #f59e0b; color: #1a1206; }
+
+/* ── list ───────────────────────────────────────────────────── */
+.list { display: grid; gap: 1rem; }
+
+.row {
+  display: grid; grid-template-columns: 122px 1fr; gap: 1.4rem;
+  padding: 1.3rem 1.4rem;
+  border: 1px solid rgba(255,255,255,0.085); border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.042), rgba(255,255,255,0.012));
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.2s ease;
+}
+.row:hover {
+  transform: translateY(-3px); border-color: rgba(245,158,11,0.5);
+  box-shadow: 0 16px 38px -22px rgba(245,158,11,0.75);
+}
+
+.coverWrap { position: relative; }
+.cover {
+  width: 100%; aspect-ratio: 2/3; object-fit: cover;
+  border-radius: 9px; display: block;
+  box-shadow: 0 10px 26px -12px rgba(0,0,0,0.85);
+}
+.noCover {
+  width: 100%; aspect-ratio: 2/3; border-radius: 9px;
+  display: grid; place-items: center; font-size: 2.2rem;
+  background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.14);
+}
+
+.body { min-width: 0; }
+
+/* Big title — the headline of each row */
+.title {
+  font-size: clamp(1.35rem, 2.6vw, 1.95rem);
+  font-weight: 800; letter-spacing: -0.025em; line-height: 1.15;
+  margin: 0 0 0.35rem; color: #f3f4f8;
+}
+
+.byline { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; margin-bottom: 0.7rem; }
+.author { color: #f59e0b; font-weight: 600; font-size: 0.95rem; }
+.year { color: #8b94a4; font-size: 0.9rem; }
+
+.badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+
+.rating {
+  display: inline-flex; align-items: baseline; gap: 0.3rem;
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.34);
+  border-radius: 999px; padding: 0.3rem 0.8rem;
+}
+.rating b { font-size: 1.05rem; font-weight: 800; color: #fbbf24; }
+.outOf { color: #b0894a; font-size: 0.8rem; }
+.stars { color: #fbbf24; font-size: 0.82rem; letter-spacing: -0.05em; margin-left: 0.15rem; }
+.starsDim { color: rgba(251,191,36,0.28); }
+.src {
+  color: #9aa3b2; font-size: 0.68rem; text-transform: uppercase;
+  letter-spacing: 0.09em; font-weight: 700; margin-left: 0.35rem;
+}
+
+.accolade {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  background: rgba(139,92,246,0.14); border: 1px solid rgba(139,92,246,0.36);
+  color: #ddd6fe; border-radius: 999px; padding: 0.3rem 0.75rem;
+  font-size: 0.78rem; font-weight: 700;
+}
+
+.summary {
+  color: #b4bccb; line-height: 1.62; font-size: 0.95rem; margin: 0 0 0.85rem;
+  display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tag {
+  background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.1);
+  color: #98a1b0; border-radius: 7px; padding: 0.22rem 0.6rem; font-size: 0.76rem;
+}
+
+@media (max-width: 700px) {
+  .row { grid-template-columns: 86px 1fr; gap: 1rem; padding: 1rem; }
+  .summary { -webkit-line-clamp: 3; line-clamp: 3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row { transition: none; }
+}
